@@ -1302,7 +1302,7 @@ function renderStart(){
   function roundsSub(n){ var r = Math.ceil(n / ROUND); return r + roundWord(r); }
   /* كل ملف أسئلة بياخد نفس الزرار الأزرق، مفيش ملف بلون مختلف */
   var practice = SOURCES.filter(function(src){ return !src.exam; }).map(function(src){
-    return [src.name, src.items.length, "كل أسئلة ملفها، مخلوطة على الأقسام · " + roundsSub(src.items.length),
+    return [src.name, src.items.length, src.sub || ("كل أسئلة ملفها، مخلوطة على الأقسام · " + roundsSub(src.items.length)),
             function(){ startSource(src.id); }, true];
   });
   practice.concat([
@@ -1434,7 +1434,8 @@ var MID_SRC_EXT = "-1.pdf";
    والأعداد والقوايم والأوضاع كلها تتحدث لوحدها. */
 var SOURCES = [
   { id: "eman", name: "أسئلة د. إيمان", file: "ملف د. إيمان",        base: SRC_BASE,     ext: SRC_EXT,     items: QS },
-  { id: "sh",   name: "أسئلة د. شهيرة", file: "بنك أسئلة د. شهيرة",   base: "بنك أسئلة د. شهيرة", ext: "", items: NBQ },
+  { id: "sh",   name: "أسئلة د. شهيرة", file: "بنك أسئلة د. شهيرة",   base: "بنك أسئلة د. شهيرة", ext: "", items: NBQ,
+    sub: "أسئلة من المحاضرة الأولى والثالثة" },
   { id: "mid",  name: "امتحان الميدترم", file: "ملف امتحان الميدترم", base: MID_SRC_BASE, ext: MID_SRC_EXT, items: MID, exam: true }
 ];
 var ALL = [], SRC_IDX = {}, SRC_BY_ID = {};
