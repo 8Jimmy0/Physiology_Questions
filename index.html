@@ -181,7 +181,7 @@ p{margin:6px 0}
 /* سطر «Made by Jimmy» */
 .madeby{position:fixed;left:0;right:0;bottom:0;z-index:85;pointer-events:none;
   display:flex;align-items:center;justify-content:center;
-  height:calc(28px + env(safe-area-inset-bottom));padding-bottom:env(safe-area-inset-bottom);
+  height:calc(44px + env(safe-area-inset-bottom));padding-bottom:env(safe-area-inset-bottom);
   background:var(--bg);color:var(--muted);
   font-family:"DancingScriptSub",cursive;font-size:18px;font-weight:400;letter-spacing:0;direction:ltr;line-height:1}
 .madeby span{opacity:1}
@@ -345,14 +345,15 @@ bdi.en{unicode-bidi:isolate}
   z-index:60;pointer-events:none;white-space:nowrap;box-shadow:0 8px 20px -10px rgba(0,0,0,.6)}
 
 /* ===== سهم الطلوع لأول الشاشة ===== */
-#toTop{position:fixed;left:14px;bottom:calc(var(--madeh,22px) + max(var(--navh,84px), var(--rnbh,0px)) + 12px);
-  width:46px;height:46px;border-radius:50%;border:0;background:rgba(31,95,191,.88);color:#FFFFFF;
-  display:none;align-items:center;justify-content:center;z-index:58;padding:0;cursor:pointer;
+/* السهم عايش جوه شريط «Made by Jimmy» (مساحة محجوزة، النص مش بيمر تحته) */
+#toTop{position:fixed;left:8px;bottom:calc(env(safe-area-inset-bottom) + 5px);
+  width:34px;height:34px;border-radius:50%;border:0;background:rgba(31,95,191,.92);color:#FFFFFF;
+  display:none;align-items:center;justify-content:center;z-index:90;padding:0;cursor:pointer;
   box-shadow:0 10px 22px -10px rgba(0,0,0,.55);transition:opacity .16s ease,transform .16s ease}
 #toTop.on{display:flex}
 #toTop:hover,#toTop:focus-visible,#toTop:active{background:#1F5FBF}
 #toTop:active{transform:translateY(var(--btnshift))}
-#toTop svg{width:22px;height:22px;display:block}
+#toTop svg{width:17px;height:17px;display:block}
 
 /* ===== الشريط العلوي ===== */
 :root{--tbh:48px}
@@ -445,6 +446,88 @@ bdi.en{unicode-bidi:isolate}
 .ropt.ok{background:var(--okbg);color:var(--ok);font-weight:700}
 .ropt.ok .k{background:var(--ok);color:var(--ok-ink)}
 .rok{flex:0 0 auto;font-size:12.5px;font-weight:800;color:var(--ok);padding-top:2px}
+
+/* ============================================================
+   نتيجة القسم: الأزرار تحت الهيدر فوق + قايمة المراجعة المطوية
+   ============================================================ */
+.topact{display:grid;gap:10px;margin:2px 0 16px}
+.topact .big.roundnext{width:100%;margin:0;padding-inline-end:14px}
+.topact .big.roundnext::after{display:none}
+.topact .ghost{margin:0}
+
+.rvw{margin:16px 0 6px}
+.rvwbtn{display:flex;align-items:center;gap:10px;width:100%;background:var(--btns);color:var(--btns-ink);
+  border:0;border-radius:16px;padding:14px 16px;font:inherit;font-size:16px;font-weight:800;cursor:pointer;
+  box-shadow:var(--neu-sm);text-align:right;line-height:1.5}
+.rvwbtn:active{box-shadow:var(--neu-in-sm);transform:translateY(var(--btnshift))}
+.rvwbtn .rvwic{flex:0 0 auto;width:26px;height:26px;border-radius:50%;background:var(--card);color:var(--link);
+  display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:800;line-height:1}
+.rvwbtn .rvwt{flex:1 1 auto;min-width:0}
+.rvwbody{margin-top:10px;display:grid;grid-template-columns:minmax(0,1fr);gap:8px}
+.rvrow{display:flex;align-items:center;gap:10px;width:100%;background:var(--card);color:var(--ink);
+  border:1px solid var(--line);border-radius:var(--rb);padding:11px 12px;font:inherit;cursor:pointer;
+  text-align:right;box-shadow:var(--sh-tile)}
+.rvrow .rvn{flex:0 0 auto;min-width:26px;height:26px;padding:0 4px;border-radius:8px;background:var(--bg2);
+  color:var(--muted);display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:800}
+.rvrow .rvq{flex:1 1 auto;min-width:0;font-size:14.5px;font-weight:700;line-height:1.5;direction:ltr;
+  text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rvrow .rvm{flex:0 0 auto;font-size:16px;font-weight:800;line-height:1}
+.rvrow .rvm.ok{color:var(--ok)}
+.rvrow .rvm.no{color:var(--bad)}
+.rvrow[aria-expanded="true"]{border-color:var(--line2)}
+.rvdet{margin:0 0 6px;padding:12px;border:1px solid var(--line);border-radius:var(--rb);background:var(--bg2);min-width:0;overflow-wrap:break-word}
+.rvdet .ropts{margin-top:8px}
+.rvdet .rvqt{direction:ltr;text-align:left;font-size:15.5px;font-weight:700;margin:8px 0 10px;line-height:1.55}
+.rmine{flex:0 0 auto;font-size:12px;font-weight:800;color:var(--muted);padding-top:2px}
+.ropt.bad{border:1px solid var(--badline)}
+.rvmore{display:block;width:100%;background:var(--btns);color:var(--btns-ink);border:0;border-radius:14px;
+  padding:13px;font:inherit;font-size:15px;font-weight:800;cursor:pointer;box-shadow:var(--sh-btn);margin-top:10px}
+.rvmore[hidden]{display:none}
+.rsearch .rfield{position:relative;flex:1 1 auto;min-width:0;display:flex}
+.rsearch .rfield input{flex:1 1 auto;min-width:0;padding-inline-start:42px}
+.rsearch .rsic{position:absolute;inset-inline-start:13px;top:50%;margin-top:-10px;width:20px;height:20px;
+  display:flex;align-items:center;justify-content:center;color:var(--muted);pointer-events:none}
+.rnspace{display:block;width:100%}
+
+/* [hidden] لازم يغلب أي display في الكود */
+.rvwbody[hidden],.rvdet[hidden],.secs .rvwbody[hidden]{display:none}
+
+/* قايمة الأقسام في «أسئلة وأجوبة» */
+.secs{margin:8px 0 4px}
+.secrow .rvs{white-space:normal;overflow:visible;text-overflow:clip;direction:rtl;text-align:right;
+  font-size:15px;line-height:1.5}
+.secrow .rvc{background:var(--bg2);color:var(--muted);font-size:12.5px;min-width:30px}
+
+/* ===== اختيار طريقة ظهور الإجابة ===== */
+.revpick{margin:12px 0 14px;padding:12px;border-radius:var(--rb);background:var(--bg2);border:1px solid var(--line)}
+.revlbl{font-size:13.5px;font-weight:800;color:var(--muted);margin-bottom:8px}
+.revseg{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.revb{background:var(--btns);color:var(--btns-ink);border:0;border-radius:12px;padding:11px 8px;font:inherit;
+  font-size:15px;font-weight:800;cursor:pointer;box-shadow:var(--sh-tile)}
+.revb:active{box-shadow:var(--neu-in-sm);transform:translateY(var(--btnshift))}
+.revb.on{background:#1F5FBF;color:#FFFFFF}
+.revhint{margin:9px 0 0;font-size:12.5px;font-weight:600;color:var(--muted);line-height:1.65}
+
+/* الإجابة المختارة في وضع «في الآخر»: تحديد محايد، مفيش صح ولا غلط */
+.opt.sel{outline:2px solid var(--accent);outline-offset:-2px;box-shadow:var(--neu-in-sm)}
+
+/* ===== بوب «الإجابة تظهر إمتى؟» ===== */
+.revovl{z-index:120}
+.revovl .ovlcard{max-width:400px}
+.revlist{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;margin:12px 0 4px}
+.revopt{display:block;width:100%;text-align:right;background:var(--btns);color:var(--btns-ink);
+  border:2px solid transparent;border-radius:14px;padding:12px 14px;font:inherit;cursor:pointer;
+  box-shadow:var(--sh-tile)}
+.revopt .revt{display:block;font-size:15.5px;font-weight:800;line-height:1.4}
+.revopt .revd{display:block;font-size:12.5px;font-weight:600;line-height:1.6;color:var(--muted);margin-top:3px}
+.revopt.on{border-color:#1F5FBF;background:var(--pick)}
+.revopt.on .revt{color:var(--link)}
+.revopt.on .revd{color:var(--muted)}
+.revback{margin-top:10px}
+.revovl .big.roundnext{width:100%;margin:0;padding-inline-end:14px}
+.revovl .ovlcard:focus{outline:none}
+.revovl .big.roundnext::after{display:none}
+.revovl .rowbtns{margin-top:14px}
 </style>
 
 <script>
@@ -531,6 +614,76 @@ if(window.visualViewport) window.visualViewport.addEventListener("resize", setNa
 
 /* ===== الثيم (3 أوضاع) + شريط علوي فيه الخروج والثيم ===== */
 var THEME_KEY = "emanQuizTheme";
+/* طريقة ظهور الإجابة: "now" = بعد كل سؤال (الافتراضي) · "end" = مفيش علامات غير في النتيجة */
+var REVEAL_KEY = "emanQuizReveal";
+var revealMode = "now";
+function loadReveal(){
+  try { var v = window.localStorage.getItem(REVEAL_KEY); return v === "end" ? "end" : "now"; }
+  catch(e){ return "now"; }
+}
+function saveReveal(v){ try { window.localStorage.setItem(REVEAL_KEY, v); } catch(e){} }
+function lateReveal(){ return revealMode === "end" && !!state && state.mode !== "mid"; }
+var REV_HINT_NOW = "الصح والغلط والشرح بيبانوا بعد كل سؤال على طول.";
+var REV_HINT_END = "مفيش أي علامة صح أو غلط ولا شرح أثناء الأسئلة. تقدر تغيّر إجابتك قبل ما تنتقل، والنتيجة والشرح بيبانوا في الآخر.";
+
+/* بوب صغير قبل أي وضع: الإجابة تظهر إمتى؟ · مايبدأش الوضع غير بعد «ابدأ» */
+var REV_OPTS = [
+  ["now", "فوري", "الإجابة تظهر أول ما تجاوب: صح ولا غلط والشرح على طول."],
+  ["end", "في الآخر", "زي الامتحان: مفيش تصحيح ولا شرح أثناء الحل، والنتيجة والمراجعة في الآخر."]
+];
+function askReveal(then){
+  var ov = h("div", "ovl revovl");
+  ov.setAttribute("role", "dialog");
+  ov.setAttribute("aria-modal", "true");
+  ov.setAttribute("aria-label", "الإجابة تظهر إمتى؟");
+  var card = h("div", "ovlcard");
+  card.appendChild(h("h2", null, "الإجابة تظهر إمتى؟"));
+  var choice = revealMode, buttons = [];
+  var list = h("div", "revlist");
+  REV_OPTS.forEach(function(o){
+    var b = h("button", "revopt" + (choice === o[0] ? " on" : ""));
+    b.type = "button";
+    b.setAttribute("aria-pressed", choice === o[0] ? "true" : "false");
+    b.appendChild(h("span", "revt", o[1]));
+    b.appendChild(h("span", "revd", o[2]));
+    b.onclick = function(){
+      choice = o[0];
+      buttons.forEach(function(x){
+        var on = x === b;
+        x.classList.toggle("on", on);
+        x.setAttribute("aria-pressed", on ? "true" : "false");
+      });
+    };
+    buttons.push(b);
+    list.appendChild(b);
+  });
+  card.appendChild(list);
+  var row = h("div", "rowbtns");
+  var go = h("button", "big roundnext", "ابدأ");
+  go.type = "button";
+  go.onclick = function(){
+    close();
+    revealMode = choice;
+    saveReveal(revealMode);
+    then();
+  };
+  row.appendChild(go);
+  card.appendChild(row);
+  var back = h("button", "ghost revback", "رجوع");
+  back.type = "button";
+  back.onclick = function(){ close(); };
+  card.appendChild(back);
+  ov.appendChild(card);
+  function onKey(e){ if(e.key === "Escape" || e.key === "Esc") close(); }
+  function close(){
+    if(ov.parentNode) ov.parentNode.removeChild(ov);
+    document.removeEventListener("keydown", onKey);
+  }
+  ov.onclick = function(e){ if(e.target === ov) close(); };
+  document.addEventListener("keydown", onKey);
+  document.body.appendChild(ov);
+  try{ card.tabIndex = -1; card.focus({ preventScroll: true }); }catch(e){}
+}
 var THEMES = ["light", "black"];
 var THEME_DARK = ["black"];
 var THEME_LABEL = {
@@ -686,7 +839,7 @@ function saveProgress(){
   try {
     window.localStorage.setItem(PROG_KEY, JSON.stringify({
       v: 1, sig: SIG, msig: MID_SIG, finished: false, mode: state.mode, unit: state.unit,
-      seq: state.seq, pos: state.pos, ans: state.answers, ts: Date.now()
+      seq: state.seq, pos: state.pos, ans: state.answers, rv: revealMode, ts: Date.now()
     }));
   } catch(e){}
 }
@@ -728,7 +881,8 @@ function loadProgress(){
       mans[qi] = c;
     });
     var mpos = (typeof o.pos === "number" && o.pos >= 0 && o.pos < MID_N) ? Math.floor(o.pos) : 0;
-    return { finished: false, mode: "mid", unit: null, seq: midIndices(), pos: mpos, ans: mans, ts: o.ts };
+    return { finished: false, mode: "mid", unit: null, seq: midIndices(), pos: mpos, ans: mans,
+             rv: o.rv === "end" ? "end" : "now", ts: o.ts };
   }
   if(!Array.isArray(o.seq) || !o.seq.length){ clearProgress(); return null; }
   var seq = [], ok = true;
@@ -763,10 +917,12 @@ function loadProgress(){
       if(!okSet[seq[z2]]){ clearProgress(); return null; }
     }
   }
-  return { finished: false, mode: mode, unit: unit, seq: seq, pos: pos, ans: ans, ts: o.ts };
+  return { finished: false, mode: mode, unit: unit, seq: seq, pos: pos, ans: ans,
+           rv: o.rv === "end" ? "end" : "now", ts: o.ts };
 }
 function resumeProgress(p){
   nav.sid++;
+  if(p.rv === "end" || p.rv === "now"){ revealMode = p.rv; saveReveal(revealMode); }
   midWarn = null;
   state = { mode: p.mode, unit: p.unit, seq: p.seq, pos: p.pos, answers: p.ans, sid: nav.sid };
   if(p.mode === "mid"){
@@ -1015,11 +1171,12 @@ function renderStart(){
   var c1 = h("div", "card");
   c1.appendChild(h("h2", null, "اختار الوضع"));
   c1.appendChild(h("p", "sub", "الأوضاع التانية 50 سؤال في الجولة، ونتيجة بعد كل جولة، والنتيجة الكلية في الآخر."));
+
   var exb = h("button", "big mode2 blue");
   exb.appendChild(h("div", null, "امتحان الميدترم"));
   exb.appendChild(h("div", "bsub", MID_N + " سؤال"));
   exb.appendChild(h("div", "bsub2", "من غير تصحيح أثناء الحل · النتيجة والمراجعة بعد التسليم"));
-  exb.onclick = startMid;
+  exb.onclick = function(){ askReveal(startMid); };
   c1.appendChild(exb);
   var mcqN = mcqIndices().length, tfN = tfIndices().length;
   function roundsSub(n){ var r = Math.ceil(n / ROUND); return r + roundWord(r); }
@@ -1037,7 +1194,7 @@ function renderStart(){
     b.appendChild(h("div", null, m[0]));
     b.appendChild(h("div", "bsub", m[1] + " سؤال"));
     b.appendChild(h("div", "bsub2", m[2]));
-    b.onclick = m[3];
+    b.onclick = (m[3] === startRead) ? startRead : function(){ askReveal(m[3]); };
     c1.appendChild(b);
   });
   app.appendChild(c1);
@@ -1057,7 +1214,7 @@ function renderStart(){
   var b2 = h("button", "big", "ابدأ القسم");
   b2.disabled = (pickedUnit === null);
   if(pickedUnit !== null) b2.appendChild(h("div", "bsub", UNITS[pickedUnit].count + " سؤال"));
-  b2.onclick = startLesson;
+  b2.onclick = function(){ askReveal(startLesson); };
   c2.appendChild(b2);
   if(pickedUnit === null) c2.appendChild(h("p", "hint", "لازم تختار القسم الأول."));
   app.appendChild(c2);
@@ -1247,8 +1404,13 @@ function renderMidQ(){
   var meta = h("div", "meta");
   meta.appendChild(h("span", null, "سؤال " + (state.pos + 1) + " من " + MID_N));
   var sc = h("span");
-  sc.appendChild(document.createTextNode("جاوبت: "));
-  sc.appendChild(bdiTxt(midAnswered() + " / " + MID_N));
+  if(revealMode === "now"){
+    sc.appendChild(document.createTextNode("صح: "));
+    sc.appendChild(bdiTxt(String(midCorrectCount())));
+  } else {
+    sc.appendChild(document.createTextNode("جاوبت: "));
+    sc.appendChild(bdiTxt(midAnswered() + " / " + MID_N));
+  }
   meta.appendChild(sc);
   app.appendChild(meta);
 
@@ -1262,7 +1424,7 @@ function renderMidQ(){
 
   var opts = h("div", "opts"), btns = [];
   q.o.forEach(function(txt, oi){
-    var b = h("button", "opt" + (state.answers[qi] === oi ? " sel" : ""));
+    var b = h("button", "opt" + (state.answers[qi] === oi && revealMode !== "now" ? " sel" : ""));
     b.appendChild(h("span", "k", LET.charAt(oi)));
     var tx = h("span", "tx", txt); tx.setAttribute("dir", "ltr");
     b.appendChild(tx);
@@ -1272,8 +1434,15 @@ function renderMidQ(){
   });
   app.appendChild(opts);
 
+  var midFb = h("div"); midFb.id = "fb";
+  app.appendChild(midFb);
+
   if(midWarn){ app.appendChild(h("p", "note-ar", midWarn)); midWarn = null; }
-  else app.appendChild(h("p", "hint", "مفيش تصحيح أثناء الامتحان. النتيجة والمراجعة بعد التسليم."));
+  else app.appendChild(h("p", "hint", revealMode === "now"
+    ? "التصحيح والشرح بيبانوا بعد كل سؤال، والنتيجة والمراجعة بعد التسليم."
+    : "مفيش تصحيح أثناء الامتحان. النتيجة والمراجعة بعد التسليم."));
+
+  if(state.answers[qi] !== undefined && revealMode === "now") midShowAnswer(q, state.answers[qi], btns, midFb);
 
   nextBtn.hidden = false;
   nextBtn.disabled = (state.answers[qi] === undefined);
@@ -1285,9 +1454,49 @@ function renderMidQ(){
   setNavH();
   window.scrollTo(0, 0);
 }
+/* كارت التصحيح - واحد للاختبارات وللميدترم (الميدترم ليه صندوق مصدر مختلف) */
+function feedbackCard(q, oi, isMid){
+  var ok = isCorrect(q, oi);
+  var fb = h("div", "fb " + (ok ? "good" : "wrong"));
+  var hd = h("div", "hd");
+  hd.appendChild(h("b", null, ok ? "إجابة صحيحة" : "إجابة غلط"));
+  fb.appendChild(hd);
+  fb.appendChild(h("div", "lbl", "الإجابة الصح من الملف"));
+  fb.appendChild(ansLine(q.a[0], q, null));
+  if(q.ex || deepOf(q)) fb.appendChild(explEl(q.ex, q));
+  fb.appendChild(isMid ? midSrcBox(q) : srcBox(q));
+  return fb;
+}
+/* تصحيح فوري في الميدترم (لما يختار «فوري») */
+function midShowAnswer(q, oi, btns, holder){
+  btns.forEach(function(b, k){
+    b.disabled = true;
+    b.classList.remove("sel");
+    if(isCorrect(q, k)) b.classList.add("ok");
+    if(k === oi && !isCorrect(q, k)) b.classList.add("bad");
+  });
+  if(holder){
+    holder.innerHTML = "";
+    var fb = feedbackCard(q, oi, true);
+    holder.appendChild(fb);
+    revealFeedback(fb);
+  }
+}
 function midChoose(oi, qi, btns){
+  if(revealMode === "now" && state.answers[qi] !== undefined) return;
   state.answers[qi] = oi;
   saveProgress();
+  if(revealMode === "now"){
+    midShowAnswer(MID[qi], oi, btns, document.getElementById("fb"));
+    var sc2 = app.querySelector(".meta span:last-child");
+    if(sc2){
+      sc2.textContent = "";
+      sc2.appendChild(document.createTextNode("صح: "));
+      sc2.appendChild(bdiTxt(String(midCorrectCount())));
+    }
+    nextBtn.disabled = false;
+    return;
+  }
   btns.forEach(function(b, k){
     if(k === oi) b.classList.add("sel");
     else b.classList.remove("sel");
@@ -1443,10 +1652,9 @@ function renderQuestion(){
   if(roundCount() > 1) left += " · الجولة " + rc + " من " + roundCount();
   meta.appendChild(h("span", null, left));
   var sc = h("span");
-  sc.appendChild(document.createTextNode("صح: "));
-  sc.appendChild(bdiTxt(String(correctSoFar())));
   meta.appendChild(sc);
   app.appendChild(meta);
+  fillMeta(sc);
 
   app.appendChild(chipsRow(q));
 
@@ -1478,7 +1686,10 @@ function renderQuestion(){
   prevBtn.hidden = (state.pos === 0);
   prevBtn.onclick = function(){ history.back(); };
 
-  if(state.answers[qi] !== undefined) showAnswer(q, qi, state.answers[qi], btns, fbHolder);
+  if(state.answers[qi] !== undefined){
+    if(lateReveal()) markSelected(btns, state.answers[qi]);
+    else showAnswer(q, qi, state.answers[qi], btns, fbHolder);
+  }
   saveProgress();
   setNavH();
   window.scrollTo(0, 0);
@@ -1492,17 +1703,39 @@ function nextLabel(){
   return state.mode === "lesson" ? "نتيجة القسم" : "النتيجة الكلية";
 }
 
+/* اختيار إجابة في وضع «في الآخر»: تسجيل بس - مفيش ألوان ولا شرح، وتقدر تغيّرها */
+function markSelected(btns, oi){
+  btns.forEach(function(b, k){
+    b.classList.toggle("sel", k === oi);
+    b.setAttribute("aria-pressed", k === oi ? "true" : "false");
+  });
+}
+/* عدّاد فوق: «صح» في الوضع الفوري، و«جاوبت» في وضع في الآخر (مايفضحش النتيجة) */
+function fillMeta(el){
+  if(!el) return;
+  el.textContent = "";
+  if(lateReveal()){
+    el.appendChild(document.createTextNode("جاوبت: "));
+    el.appendChild(bdiTxt(String(Object.keys(state.answers).length)));
+  } else {
+    el.appendChild(document.createTextNode("صح: "));
+    el.appendChild(bdiTxt(String(correctSoFar())));
+  }
+}
 function choose(oi, btns, q, qi){
+  if(lateReveal()){
+    state.answers[qi] = oi;
+    saveProgress();
+    markSelected(btns, oi);
+    nextBtn.disabled = false;
+    fillMeta(app.querySelector(".meta span:last-child"));
+    return;
+  }
   if(state.answers[qi] !== undefined) return;
   state.answers[qi] = oi;
   saveProgress();
   showAnswer(q, qi, oi, btns, document.getElementById("fb"));
-  var sc = app.querySelector(".meta span:last-child");
-  if(sc){
-    sc.textContent = "";
-    sc.appendChild(document.createTextNode("صح: "));
-    sc.appendChild(bdiTxt(String(correctSoFar())));
-  }
+  fillMeta(app.querySelector(".meta span:last-child"));
   nextBtn.disabled = false;
 }
 
@@ -1765,12 +1998,18 @@ function renderRoundEnd(rc){
   rl.appendChild(trow);
   app.appendChild(rl);
 
+  app.appendChild(reviewBlock(rs, re));
+
   /* زرار واحد بس: بعد كارت النتيجة وفوق قايمة الغلط */
   var isLast = re >= state.seq.length;
   var b = roundNextButton(rc, isLast);
   var rbar = h("div", "rnbar");
   rbar.appendChild(b);
   app.appendChild(rbar);
+  /* مساحة في آخر الصفحة بقدر شريط الزرار الثابت، عشان آخر سطر في القايمة مايتخبّاش تحته */
+  var sp = h("div", "rnspace");
+  sp.style.height = (Math.round(rbar.getBoundingClientRect().height) + 18) + "px";
+  app.appendChild(sp);
 
   if(st.wrong.length){
     app.appendChild(h("h2", null, "غلطت في " + st.wrong.length + " سؤال - الصح موجود تحت"));
@@ -1800,6 +2039,25 @@ function renderFinal(){
     : "النتيجة الكلية - " + modeName() + " · " + state.seq.length + " سؤال";
   app.appendChild(h("h1", null, title));
   if(state.mode === "lesson") app.appendChild(h("p", "lead", UNITS[state.unit].title));
+
+  /* التلات أزرار تحت الهيدر فوق الكارت، بنفس ترتيب وشكل أزرار نتيجة الجولة */
+  var btns = h("div", "topact");
+  var again = h("button", "big roundnext", state.mode === "lesson" ? "إعادة القسم ده"
+    : state.mode === "tf" ? "جولة جديدة - صح وغلط"
+    : state.mode === "mcq" ? "جولة جديدة - اختيار من متعدد"
+    : state.mode === "random" ? "جولة جديدة - كل الملفات"
+    : "جولة جديدة - " + modeName());
+  again.onclick = startAgain;
+  btns.appendChild(again);
+  var rsb = h("button", "ghost", "ابدأ من الأول (مسح المحفوظ)");
+  rsb.onclick = function(){
+    confirmBox("تبدأ من الأول؟", "هيتمسح التقدم المحفوظ، وهتبدأ من سؤال 1 من جديد بنفس الوضع.", "أيوه، امسح وابدأ", restartSame);
+  };
+  btns.appendChild(rsb);
+  var backb = h("button", "ghost", "الشاشة الأولى - تغيير الوضع");
+  backb.onclick = function(){ pushScreen({ t: "start" }); renderStart(); };
+  btns.appendChild(backb);
+  app.appendChild(btns);
 
   var card = h("div", "card");
   card.appendChild(scoreRow(tt.correct, tt.total));
@@ -1870,6 +2128,8 @@ function renderFinal(){
     app.appendChild(uc);
   }
 
+  app.appendChild(reviewBlock(0, state.seq.length));
+
   if(tt.wrong.length){
     app.appendChild(h("h2", null, "الأسئلة اللي غلطت فيها (" + tt.wrong.length + ")"));
     if(state.mode !== "lesson"){
@@ -1894,26 +2154,12 @@ function renderFinal(){
     app.appendChild(g);
   }
 
-  var btns = h("div", "rowbtns");
-  var again = h("button", "big", state.mode === "lesson" ? "إعادة القسم ده"
-    : state.mode === "tf" ? "جولة جديدة - صح وغلط"
-    : state.mode === "mcq" ? "جولة جديدة - اختيار من متعدد"
-    : state.mode === "random" ? "جولة جديدة - كل الملفات"
-    : "جولة جديدة - " + modeName());
-  again.onclick = startAgain;
-  btns.appendChild(again);
-  var rs = h("button", "ghost", "ابدأ من الأول (مسح المحفوظ)");
-  rs.onclick = function(){
-    confirmBox("تبدأ من الأول؟", "هيتمسح التقدم المحفوظ، وهتبدأ من سؤال 1 من جديد بنفس الوضع.", "أيوه، امسح وابدأ", restartSame);
-  };
-  btns.appendChild(rs);
-  var back = h("button", "ghost", "الشاشة الأولى - تغيير الوضع");
-  back.onclick = function(){ pushScreen({ t: "start" }); renderStart(); };
-  btns.appendChild(back);
-  app.appendChild(btns);
   setNavH();
   window.scrollTo(0, 0);
 }
+
+/* أيقونة البحث (SVG جوه الصفحة، مفيش أي طلب شبكة) */
+var RD_ICON = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-4.3-4.3"></path></svg>';
 
 /* ===== وضع القراءة: كل سؤال واختياراته والإجابة الصح والشرح ===== */
 function startRead(){
@@ -1932,6 +2178,27 @@ function rdNorm(s){
        .replace(/\u0626/g, "\u064A").replace(/\u0624/g, "\u0648").replace(/\u0629/g, "\u0647");
   s = s.replace(/[^0-9a-z\u0600-\u06FF]+/g, " ");
   return s.replace(/\s+/g, " ").trim();
+}
+/* فهرس البحث: يتبني مرة واحدة عند التحميل، والنص المطبّع والكلمات جاهزين قبل أي كتابة.
+   ix.p / ix.pw = نص السؤال واختياراته وقسمه وملفه · ix.a / ix.aw = الشرح كامل */
+var SRCH = [];
+function buildSearchIndex(){
+  var arr = [], i, q, unit, extra, dq, ex, wi;
+  for(i = 0; i < ALL.length; i++){
+    q = ALL[i];
+    unit = q.src === "mid" ? "امتحان الميدترم"
+      : (UNITS[q.u] ? UNITS[q.u].title + " " + UNITS[q.u].short + " " + UNITS[q.u].sub : "");
+    var p = rdNorm([q.t, (q.o || []).join(" "), qTopic(q), unit, rdFile(q)].join(" "));
+    extra = []; ex = q.ex; dq = deepOf(q);
+    if(ex && ex[0]) extra.push(ex[0]);
+    if(dq){
+      extra.push(dq[2] || ""); extra.push(dq[3] || "");
+      for(wi = 0; wi < (dq[4] || []).length; wi++){ extra.push(dq[4][wi][1] || ""); extra.push(dq[4][wi][2] || ""); }
+    }
+    var a = rdNorm(extra.join(" "));
+    arr.push({ p: p, pw: p ? p.split(" ") : [], a: a, aw: a ? a.split(" ") : [] });
+  }
+  SRCH = arr;
 }
 /* مسافة التعديل بين كلمتين (حرف أو حرفين = تشابه) */
 function rdEdit(a, b){
@@ -2017,8 +2284,11 @@ function renderRead(){
   app.appendChild(h("p", "lead", "كل سؤال وتحته اختياراته، والإجابة الصح معلّمة، وبعدها الشرح والمصدر. قراءة بس - مفيش اختيار ولا تصحيح ولا نتيجة."));
   app.appendChild(h("p", "expnote", "كل الشروح تحت الأسئلة من كتابة Instinct، وكل شرح جنبه مصدره من المحاضرة: الملف ورقم الشريحة."));
 
-  /* بار البحث */
+  /* بار البحث: أيقونة + placeholder واضح + autofocus */
   var bar = h("div", "rsearch");
+  var sic = h("span", "rsic");
+  sic.setAttribute("aria-hidden", "true");
+  sic.innerHTML = RD_ICON;
   var inp = document.createElement("input");
   inp.type = "text";
   inp.id = "rdq";
@@ -2027,23 +2297,29 @@ function renderRead(){
   inp.setAttribute("autocomplete", "off");
   inp.setAttribute("dir", "rtl");
   inp.setAttribute("aria-label", "ابحث في الأسئلة والأجوبة");
-  inp.setAttribute("placeholder", "ابحث: كلمة من السؤال أو الاختيار أو القسم أو الملف");
+  inp.setAttribute("placeholder", "ابحث في الأسئلة...");
   var xb = h("button", "rx", "\u00D7");
   xb.type = "button";
   xb.setAttribute("aria-label", "مسح البحث");
   xb.hidden = true;
-  bar.appendChild(inp);
+  var field = h("div", "rfield");
+  field.appendChild(sic);
+  field.appendChild(inp);
+  bar.appendChild(field);
   bar.appendChild(xb);
   app.appendChild(bar);
 
-  /* تجميع بالأقسام */
-  var groups = [];
-  UNITS.forEach(function(u, ui){
-    var list = ALL.filter(function(qq){ return qq.src === "eman" && qq.u === ui; });
-    if(list.length) groups.push({ title: u.title + " \u00B7 " + u.sub, count: list.length, file: rdFile(list[0]), qs: list });
+  /* تجميع بالأقسام: كل قسم ووراه أسئلته، والميدترم في الآخر */
+  var groups = [], byUnit = UNITS.map(function(){ return []; }), mids = [];
+  ALL.forEach(function(qq, ai){
+    if(qq.src === "mid") mids.push(ai);
+    else if(byUnit[qq.u]) byUnit[qq.u].push(ai);
   });
-  var mids = ALL.filter(function(qq){ return qq.src === "mid"; });
-  if(mids.length) groups.push({ title: "امتحان الميدترم", count: mids.length, file: rdFile(mids[0]), qs: mids });
+  byUnit.forEach(function(list, ui){
+    if(list.length) groups.push({ title: UNITS[ui].title + " \u00B7 " + UNITS[ui].sub, count: list.length,
+                                  file: rdFile(ALL[list[0]]), idx: list });
+  });
+  if(mids.length) groups.push({ title: "امتحان الميدترم", count: mids.length, file: rdFile(ALL[mids[0]]), idx: mids });
 
   var wrap = h("div", "rlist");
   var nodes = [], gEls = [];
@@ -2053,7 +2329,7 @@ function renderRead(){
     var sub = h("div", "rgh-s");
     var cnt = h("span", "rgh-c", g.count + " سؤال");
     sub.appendChild(cnt);
-    sub.appendChild(document.createTextNode(" · "));
+    sub.appendChild(document.createTextNode(" \u00B7 "));
     var fn = h("span", "rgh-f", g.file);
     fn.setAttribute("dir", "ltr");
     sub.appendChild(fn);
@@ -2062,71 +2338,183 @@ function renderRead(){
     var holder = h("div", "rgitems");
     wrap.appendChild(holder);
     gEls.push({ head: gh, holder: holder, cnt: cnt, total: g.count });
-    g.qs.forEach(function(qq, k){
-      var it = rdItem(qq);
+    g.idx.forEach(function(ai, k){
+      var it = rdItem(ALL[ai]);
       holder.appendChild(it);
-      var hayP = rdNorm([qq.t, (qq.o || []).join(" "), g.title,
-                         (qq.src === "eman" && UNITS[qq.u] ? UNITS[qq.u].short : ""), g.file].join(" "));
-      var dq = deepOf(qq), ex = qq.ex;
-      var extra = [];
-      if(ex && ex[0]) extra.push(ex[0]);
-      if(dq){
-        extra.push(dq[2] || ""); extra.push(dq[3] || "");
-        for(var wi = 0; wi < (dq[4] || []).length; wi++){ extra.push(dq[4][wi][1] || ""); extra.push(dq[4][wi][2] || ""); }
-      }
-      var hayAll = rdNorm(hayP + " " + extra.join(" "));
-      nodes.push({ el: it, hay: hayAll, words: hayAll.split(" "), hayP: hayP, wordsP: hayP.split(" "),
-                   group: gi, idx: k, show: true, score: 0 });
+      nodes.push({ el: it, ix: SRCH[ai], group: gi, idx: k });
     });
   });
+  /* قايمة الأقسام: مطوية زي قايمة المراجعة، والضغط على القسم بينقلك لأول سؤال فيه */
+  var secBox = h("div", "rvw secs");
+  var secBtn = h("button", "rvwbtn");
+  secBtn.type = "button";
+  secBtn.setAttribute("aria-expanded", "false");
+  var secIc = h("span", "rvwic", "+");
+  secBtn.appendChild(secIc);
+  secBtn.appendChild(h("span", "rvwt", "الأقسام - " + groups.length + " أقسام"));
+  var secBody = h("div", "rvwbody");
+  secBody.hidden = true;
+  groups.forEach(function(g, gi){
+    var row = h("button", "rvrow secrow");
+    row.type = "button";
+    row.appendChild(h("span", "rvn rvc", String(g.count)));
+    row.appendChild(h("span", "rvq rvs", g.title));
+    row.onclick = function(){ gotoSection(gi); };
+    secBody.appendChild(row);
+  });
+  secBtn.onclick = function(){
+    var open = secBody.hidden;
+    secBody.hidden = !open;
+    secIc.textContent = open ? "\u2212" : "+";
+    secBtn.setAttribute("aria-expanded", open ? "true" : "false");
+    secBtn.classList.toggle("open", open);
+    setNavH();
+  };
+  secBox.appendChild(secBtn);
+  secBox.appendChild(secBody);
+  app.appendChild(secBox);
+
   app.appendChild(wrap);
 
   var nores = h("div", "rnores", "مفيش نتائج");
   nores.hidden = true;
   app.appendChild(nores);
 
+  var more = h("button", "rvmore", "عرض المزيد");
+  more.type = "button";
+  more.hidden = true;
+  app.appendChild(more);
+
   var back = h("button", "ghost", "رجوع للشاشة الأولى");
   back.onclick = function(){ history.back(); };
   app.appendChild(back);
 
-  function apply(){
-    var qs = rdNorm(inp.value).split(" ").filter(function(w){ return !!w; });
-    xb.hidden = !inp.value;
-    var total = 0, i, j, nd, sc, hit, v;
+  /* ===== البحث: الفهرس جاهز، والفهرسة نفسها مش بتتعاد ===== */
+  var DEB = 150, PAGE = 30;
+  var timer = null, hits = [], shown = 0, dirty = false;
+
+  /* 4 = الكلمة بالظبط · 3 = بداية الكلمة · 2 = الكلمة جوه النص */
+  function scoreWord(qw, words, hay){
+    var best = 0, i, w;
+    for(i = 0; i < words.length; i++){
+      w = words[i];
+      if(w === qw) return 4;
+      if(w.indexOf(qw) === 0){ if(best < 3) best = 3; }
+      else if(w.indexOf(qw) > 0){ if(best < 2) best = 2; }
+    }
+    if(best < 2 && hay.indexOf(qw) >= 0) best = 2;
+    return best;
+  }
+
+  /* أي كلمة من كلمات البحث تكفي (زي الأول)، والترتيب: عدد الكلمات اللي طابقت الأول وبعدين قوة المطابقة.
+     التشابه البطيء بيتحسب على كلام السؤال بس، ومش بيتلمس نص الشرح */
+  function findHits(qs){
+    var out = [], i, j, nd, sc, v, m;
     for(i = 0; i < nodes.length; i++){
-      nd = nodes[i]; sc = 0; hit = false;
-      if(qs.length){
-        for(j = 0; j < qs.length; j++){
-          v = rdScoreWord(qs[j], nd.wordsP, nd.hayP);
-          if(v > 0){ hit = true; sc += v * 10; }
-          else {
-            v = rdScoreWord(qs[j], nd.words, nd.hay);
-            if(v > 0){ hit = true; sc += v; }
-          }
-        }
-      } else { hit = true; }
-      nd.show = hit; nd.score = sc;
-      nd.el.hidden = !hit;
-      if(hit) total++;
+      nd = nodes[i]; sc = 0; m = 0;
+      for(j = 0; j < qs.length; j++){
+        v = scoreWord(qs[j], nd.ix.pw, nd.ix.p);
+        if(!v) v = scoreWord(qs[j], nd.ix.aw, nd.ix.a);
+        if(!v) v = rdFuzzy(qs[j], nd.ix.pw);
+        if(v){ m++; sc += v * 10; }
+      }
+      if(m) out.push({ nd: nd, sc: sc, m: m });
     }
-    for(i = 0; i < gEls.length; i++){
-      var list = [];
-      for(j = 0; j < nodes.length; j++){ if(nodes[j].group === i && nodes[j].show) list.push(nodes[j]); }
-      if(qs.length) list.sort(function(a, b){ return (b.score - a.score) || (a.idx - b.idx); });
-      for(j = 0; j < list.length; j++) gEls[i].holder.appendChild(list[j].el);
-      gEls[i].head.hidden = !list.length;
-      gEls[i].holder.hidden = !list.length;
-      gEls[i].cnt.textContent = qs.length ? (list.length + " من " + gEls[i].total + " سؤال") : (gEls[i].total + " سؤال");
+    out.sort(function(a, b){ return (b.m - a.m) || (b.sc - a.sc) || (a.nd.group - b.nd.group) || (a.nd.idx - b.nd.idx); });
+    return out;
+  }
+
+  /* ينقلك لأول سؤال ظاهر في القسم (لو فيه بحث شغال، أول نتيجة ظاهرة فيه) */
+  function gotoSection(gi){
+    /* اقفل القايمة الأول عشان الأماكن تستقر قبل ما نحسب المكان */
+    secBody.hidden = true;
+    secIc.textContent = "+";
+    secBtn.setAttribute("aria-expanded", "false");
+    secBtn.classList.remove("open");
+    var kids = gEls[gi].holder.children, target = null, i;
+    for(i = 0; i < kids.length; i++){
+      if(kids[i].className && String(kids[i].className).indexOf("ritem") >= 0 && !kids[i].hidden){ target = kids[i]; break; }
     }
-    nores.hidden = !(qs.length && total === 0);
+    if(!target){
+      if(gEls[gi].head.hidden) return;
+      target = gEls[gi].head;
+    }
+    var barH = Math.round(bar.getBoundingClientRect().height) || 64;
+    var tbh = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--tbh")) || 48;
+    var y = Math.max(0, target.getBoundingClientRect().top + (window.pageYOffset || 0) - tbh - barH - 8);
+    window.scrollTo(0, y);
+  }
+
+  function restore(){
+    for(var g = 0; g < gEls.length; g++){
+      var f = document.createDocumentFragment(), i;
+      for(i = 0; i < nodes.length; i++){
+        if(nodes[i].group === g){ nodes[i].el.hidden = false; f.appendChild(nodes[i].el); }
+      }
+      gEls[g].holder.appendChild(f);
+      gEls[g].head.hidden = false;
+      gEls[g].holder.hidden = false;
+      gEls[g].cnt.textContent = gEls[g].total + " سؤال";
+    }
+    dirty = false;
+  }
+
+  /* رسم النتايج: مرة واحدة بـDocumentFragment، والحد الأقصى 30 + «عرض المزيد» */
+  function paintHits(){
+    var i, g, nd, cntPer = [], frags = [];
+    for(g = 0; g < gEls.length; g++){ cntPer.push(0); frags.push(document.createDocumentFragment()); }
+    for(i = 0; i < nodes.length; i++){ if(!nodes[i].el.hidden) nodes[i].el.hidden = true; }
+    for(i = 0; i < shown && i < hits.length; i++){
+      nd = hits[i].nd;
+      nd.el.hidden = false;
+      frags[nd.group].appendChild(nd.el);
+      cntPer[nd.group]++;
+    }
+    for(g = 0; g < gEls.length; g++){
+      gEls[g].holder.appendChild(frags[g]);
+      gEls[g].head.hidden = !cntPer[g];
+      gEls[g].holder.hidden = !cntPer[g];
+      gEls[g].cnt.textContent = cntPer[g] + " من " + gEls[g].total + " سؤال";
+    }
+    dirty = true;
+    more.hidden = hits.length <= shown;
+    more.textContent = "عرض المزيد (" + (hits.length - shown) + " فاضل)";
+    nores.hidden = hits.length > 0;
     setNavH();
   }
-  inp.addEventListener("input", apply);
-  xb.onclick = function(){ inp.value = ""; apply(); try{ inp.focus(); }catch(e){} };
-  apply();
+
+  function runSearch(){
+    var qs = rdNorm(inp.value).split(" ").filter(function(w){ return !!w; });
+    if(!qs.length){ if(dirty) restore(); more.hidden = true; nores.hidden = true; setNavH(); return; }
+    hits = findHits(qs);
+    shown = Math.min(PAGE, hits.length);
+    paintHits();
+  }
+
+  function onInput(){
+    xb.hidden = !inp.value;
+    if(timer){ clearTimeout(timer); timer = null; }
+    if(!inp.value.trim()){ runSearch(); return; }
+    timer = setTimeout(function(){ timer = null; runSearch(); }, DEB);
+  }
+
+  inp.addEventListener("input", onInput);
+  xb.onclick = function(){
+    inp.value = "";
+    xb.hidden = true;
+    if(timer){ clearTimeout(timer); timer = null; }
+    runSearch();
+    try{ inp.focus(); }catch(e){}
+  };
+  more.onclick = function(){ shown = Math.min(shown + PAGE, hits.length); paintHits(); };
+
   setNavH();
   window.scrollTo(0, 0);
+  /* المؤشر جوه خانة البحث أول ما الشاشة تفتح، من غير ما الصفحة تنط لتحت */
+  try{ inp.focus({ preventScroll: true }); }
+  catch(e){ try{ inp.focus(); }catch(e2){} }
 }
+
 /* ===== كارت الشرح المطوي (بيتفتح بالزرار) ===== */
 function deepToggle(q){
   var wrap = h("div", "dtwrap");
@@ -2150,6 +2538,90 @@ function deepToggle(q){
   wrap.appendChild(btn);
   wrap.appendChild(body);
   return wrap;
+}
+
+/* ===== قايمة المراجعة: كل الأسئلة اللي اتجاوبت في سطر واحد لكل سؤال =====
+   مش بتتبني مع شاشة النتيجة - بتتبني أول مرة تتفتح بس، والسؤال بيتفتح لوحده عند الضغط */
+function reviewBlock(from, to){
+  var n = 0, p;
+  for(p = from; p < to; p++){ if(state.answers[state.seq[p]] !== undefined) n++; }
+  var box = h("div", "rvw");
+  var btn = h("button", "rvwbtn");
+  btn.type = "button";
+  btn.setAttribute("aria-expanded", "false");
+  var ic = h("span", "rvwic", "+");
+  btn.appendChild(ic);
+  btn.appendChild(h("span", "rvwt", "قايمة المراجعة - " + n + " سؤال اتجاوب"));
+  var body = h("div", "rvwbody");
+  body.hidden = true;
+  btn.onclick = function(){
+    if(!body.childNodes.length) buildReview(body, from, to);
+    var open = body.hidden;
+    body.hidden = !open;
+    ic.textContent = open ? "\u2212" : "+";
+    btn.setAttribute("aria-expanded", open ? "true" : "false");
+    btn.classList.toggle("open", open);
+    setNavH();
+  };
+  box.appendChild(btn);
+  box.appendChild(body);
+  return box;
+}
+function reviewRow(p, from){
+  var qi = state.seq[p], ans = state.answers[qi], q = ALL[qi];
+  var ok = isCorrect(q, ans);
+  var row = h("button", "rvrow");
+  row.type = "button";
+  row.setAttribute("aria-expanded", "false");
+  row.appendChild(h("span", "rvn", String(p + 1)));
+  var tx = h("span", "rvq", q.t.length > 110 ? q.t.slice(0, 110) + "\u2026" : q.t);
+  tx.setAttribute("dir", "ltr");
+  row.appendChild(tx);
+  row.appendChild(h("span", "rvm " + (ok ? "ok" : "no"), ok ? "\u2713" : "\u2715"));
+  var det = h("div", "rvdet");
+  det.hidden = true;
+  row.onclick = function(){
+    if(!det.childNodes.length) det.appendChild(reviewDetail(qi, ans));
+    var open = det.hidden;
+    det.hidden = !open;
+    row.setAttribute("aria-expanded", open ? "true" : "false");
+    setNavH();
+  };
+  var frag = document.createDocumentFragment();
+  frag.appendChild(row);
+  frag.appendChild(det);
+  return frag;
+}
+function buildReview(body, from, to){
+  var frag = document.createDocumentFragment(), p;
+  for(p = from; p < to; p++){
+    if(state.answers[state.seq[p]] === undefined) continue;
+    frag.appendChild(reviewRow(p, from));
+  }
+  body.appendChild(frag);
+}
+function reviewDetail(qi, chosen){
+  var q = ALL[qi], d = h("div", "rvd");
+  d.appendChild(chipsRow(q));
+  var t = h("div", "rvqt", q.t);
+  t.setAttribute("dir", "ltr");
+  d.appendChild(t);
+  var ol = h("div", "ropts");
+  q.o.forEach(function(txt, oi){
+    var ok = isCorrect(q, oi), mine = oi === chosen;
+    var row = h("div", "ropt" + (ok ? " ok" : "") + (mine && !ok ? " bad" : ""));
+    row.appendChild(h("span", "k", LET.charAt(oi)));
+    if(ok) row.appendChild(h("span", "rok", "الصح"));
+    if(mine) row.appendChild(h("span", "rmine", ok ? "إجابتك" : "إجابتك - غلط"));
+    var tx = h("span", "tx", txt);
+    tx.setAttribute("dir", "ltr");
+    row.appendChild(tx);
+    ol.appendChild(row);
+  });
+  d.appendChild(ol);
+  if(q.ex || deepOf(q)) d.appendChild(explEl(q.ex, q));
+  d.appendChild(srcBox(q));
+  return d;
 }
 
 /* ===== عنصر الغلط ===== */
@@ -2271,9 +2743,12 @@ if(toTopBtn){
   };
 }
 
+try { buildSearchIndex(); } catch(e){}
+
 if("scrollRestoration" in history) history.scrollRestoration = "manual";
 
 theme = loadTheme();
+revealMode = loadReveal();
 buildThemeMenu();
 applyTheme();
 try {
