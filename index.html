@@ -93,6 +93,28 @@ html[data-theme="black"]{
   --dots:none;
 }
 
+/* ===== ألوان حالة بوكس البحث + مربعات الأقسام (من نفس بالِت التيم) ===== */
+:root,html[data-theme="light"]{
+  --srch-line:#1F5FBF;--srch-bg:#EDF3FC;
+  --srch-ok-line:#1B6E46;--srch-ok-bg:#EAF6EF;
+  --srch-no-line:#A33327;--srch-no-bg:#FBEAE7;
+  --sec-bg:#E3ECF9;--sec-line:#7E9BC0;
+}
+html[data-theme="black"]{
+  --srch-line:#5A9BEA;--srch-bg:#101826;
+  --srch-ok-line:#4CC38A;--srch-ok-bg:#10241A;
+  --srch-no-line:#F08A78;--srch-no-bg:#2A1310;
+  --sec-bg:#101826;--sec-line:#424242;
+}
+@media (prefers-color-scheme:dark){
+  html:not([data-theme]){
+    --srch-line:#5A9BEA;--srch-bg:#101826;
+    --srch-ok-line:#4CC38A;--srch-ok-bg:#10241A;
+    --srch-no-line:#F08A78;--srch-no-bg:#2A1310;
+    --sec-bg:#101826;--sec-line:#424242;
+  }
+}
+
 /* قبل ما يشتغل السكربت: الجهاز الغامق ياخد الأسود */
 @media (prefers-color-scheme:dark){
   html:not([data-theme]){
@@ -417,15 +439,17 @@ bdi.en{unicode-bidi:isolate}
 .rsearch{position:sticky;top:var(--tbh);z-index:24;display:flex;align-items:center;gap:8px;
   background:var(--bg);padding:10px 0 12px;margin:2px 0 4px;border-bottom:1px solid var(--line)}
 .rsearch input{flex:1 1 auto;min-width:0;font:inherit;font-size:15px;font-weight:600;line-height:1.4;
-  padding:12px 14px;border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--ink);
-  box-shadow:var(--sh-inset);-webkit-appearance:none;appearance:none}
+  padding:12px 14px;border-radius:14px;border:2px solid var(--srch-line);background:var(--srch-bg);color:var(--ink);
+  box-shadow:var(--sh-inset);-webkit-appearance:none;appearance:none;
+  transition:background-color .12s ease,border-color .12s ease}
+.rsearch input:focus,.rsearch input:focus-visible{outline:none}
 .rsearch input::placeholder{color:var(--muted);font-weight:600}
 .rsearch .rx{flex:0 0 auto;width:44px;height:44px;border-radius:50%;border:1px solid var(--line);
   background:var(--card);color:var(--ink);font-size:20px;font-weight:700;line-height:1;cursor:pointer;
   display:flex;align-items:center;justify-content:center;box-shadow:var(--sh-tile);padding:0}
 .rsearch .rx[hidden]{display:none}
 .rgh{display:flex;flex-direction:column;gap:3px;margin:14px 0 0;padding:12px 14px;border-radius:var(--rb);
-  background:var(--bg2);border:1px solid var(--line)}
+  background:var(--sec-bg);border:1px solid var(--sec-line)}
 .rgh-t{font-size:16.5px;font-weight:800;color:var(--ink);direction:rtl;text-align:right;line-height:1.5}
 .rgh-s{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px;font-size:13px;font-weight:700;color:var(--muted);direction:rtl}
 .rgh-f{direction:ltr;text-align:left;color:var(--link);font-weight:700;overflow-wrap:anywhere}
@@ -484,9 +508,12 @@ bdi.en{unicode-bidi:isolate}
   padding:13px;font:inherit;font-size:15px;font-weight:800;cursor:pointer;box-shadow:var(--sh-btn);margin-top:10px}
 .rvmore[hidden]{display:none}
 .rsearch .rfield{position:relative;flex:1 1 auto;min-width:0;display:flex}
+.rsearch .rfield.ok{--srch-line:var(--srch-ok-line);--srch-bg:var(--srch-ok-bg)}
+.rsearch .rfield.no{--srch-line:var(--srch-no-line);--srch-bg:var(--srch-no-bg)}
 .rsearch .rfield input{flex:1 1 auto;min-width:0;padding-inline-start:42px}
 .rsearch .rsic{position:absolute;inset-inline-start:13px;top:50%;margin-top:-10px;width:20px;height:20px;
-  display:flex;align-items:center;justify-content:center;color:var(--muted);pointer-events:none}
+  display:flex;align-items:center;justify-content:center;color:var(--srch-line);pointer-events:none;
+  transition:color .12s ease}
 .rnspace{display:block;width:100%}
 
 /* [hidden] لازم يغلب أي display في الكود */
@@ -538,8 +565,8 @@ bdi.en{unicode-bidi:isolate}
 .exh{font-size:13px;font-weight:800;color:var(--link);margin-bottom:6px}
 
 /* ===== قايمة الأقسام في «الأسئلة والأجوبة»: لون واحد محايد ===== */
-.secrow{background:var(--card);border-color:var(--line)}
-.secrow .rvn.rvc{background:var(--bg2);color:var(--muted);border:1px solid var(--line)}
+.secrow{background:var(--sec-bg);border-color:var(--sec-line)}
+.secrow .rvn.rvc{background:var(--card);color:var(--ink);border:1px solid var(--sec-line)}
 </style>
 
 <script>
@@ -655,9 +682,9 @@ var NBQ = [
 {"u":8,"ref":"67","t":"______ affect glomerular filterability.","o":["the blood pH only","the body temperature","the colour of the urine","the molecular weight and the charge of the molecule"],"a":[3],"p":2,"f":"Bank · Lecture 3","srcTxt":"L3 · ص٢ · بند ١٤","nb":1},
 {"u":8,"ref":"68","t":"The favoring force of filtration is:","o":["the net filtration pressure","capsule pressure","blood pressure (capillary BP)","blood colloid osmotic pressure"],"a":[2],"p":2,"f":"Bank · Lecture 3","srcTxt":"L3 · ص٢ · بند ١٥","nb":1},
 {"u":8,"ref":"69","t":"The opposing forces of filtration are:","o":["blood colloid osmotic pressure and capsule pressure","blood pressure and capsule pressure","blood pressure only","blood colloid osmotic pressure only"],"a":[0],"p":2,"f":"Bank · Lecture 3","srcTxt":"L3 · ص٢ · بند ١٦","nb":1,"ex":["ضغط الدم هو القوة الدافعة للفلترة، بينما يقاومها الضغط الأسموزي الغروي (colloid osmotic pressure) وضغط المحفظة.",[]]},
-{"u":8,"ref":"70","t":"في حالة الفشل الكلوي:","o":["الفلترة ثابتة والبول زي ما هو","الفلترة بتزيد والبول بيزيد","الفلترة بتتوقف تمامًا ومفيش بول بيتخرج","البول بيزيد بس تركيزه بيقل"],"a":[2],"p":2,"f":"Bank · Lecture 3","srcTxt":"L3 · ص٢ · بند ١٧","nb":1},
+{"u":8,"ref":"70","t":"In renal failure:","o":["Filtration stays the same and urine output is unchanged","Filtration increases and urine output increases","Filtration stops completely and no urine is produced","Urine output increases but its concentration decreases"],"a":[2],"p":2,"f":"Bank · Lecture 3","srcTxt":"L3 · ص٢ · بند ١٧","nb":1},
 {"u":8,"ref":"71","t":"True or False: the mean filtration pressure (MFP) can sometimes be negative.","o":["True","False"],"a":[1],"p":2,"f":"Bank · Lecture 3","srcTxt":"L3 · ص٢ · بند ١٨","nb":1},
-{"u":8,"ref":"72","t":"The filtration rate (GFR) is:","o":["180 L/day (125 mL/min)","125 L/day (180 mL/min)","1.8 L/day (125 mL/min)","180 L/hour (125 mL/min)"],"a":[0],"p":2,"f":"Bank · Lecture 3","srcTxt":"L3 · ص٢ · بند ١٩","nb":1,"ex":["معدل فلترة 125 مل/دقيقة يساوي 180 لترًا في اليوم، ولذلك لا بد أن يُرتجع معظم هذا الحجم.",[]]},
+{"u":8,"ref":"72","t":"The filtration rate (GFR) is:","o":["180 L/day","125 L/day","1.8 L/day","180 L/hour"],"a":[0],"p":2,"f":"Bank · Lecture 3","srcTxt":"L3 · ص٢ · بند ١٩","nb":1,"ex":["معدل فلترة 125 مل/دقيقة يساوي 180 لترًا في اليوم، ولذلك لا بد أن يُرتجع معظم هذا الحجم.",[]]},
 {"u":8,"ref":"73","t":"______ decreases the GFR.","o":["increased renal blood flow","hemorrhage","a rise in capillary blood pressure","decreased plasma protein"],"a":[1],"p":2,"f":"Bank · Lecture 3","srcTxt":"L3 · ص٢ · بند ٢٠","nb":1},
 {"u":8,"ref":"74","t":"______ increases the GFR.","o":["hemorrhage","increased renal blood flow and decreased plasma protein","increased sympathetic stimulation","angiotensin II"],"a":[1],"p":2,"f":"Bank · Lecture 3","srcTxt":"L3 · ص٢ · بند ٢١","nb":1},
 {"u":8,"ref":"75","t":"في الحالة الطبيعية البول بيكون ______، وفي النزيف ______:","o":["طبيعي / بيزيد","قليل / بيزيد","طبيعي / بيقل","غزير / بيقل"],"a":[2],"p":2,"f":"Bank · Lecture 3","srcTxt":"L3 · ص٢ · بند ٢٢","nb":1,"ex":["في النزيف يقل معدل الفلترة وتقل كمية البول، وهذا هو الجهاز السمبثاوي وهو يحافظ على حجم الدم.",[]]},
@@ -2406,7 +2433,7 @@ function renderRead(){
   app.appendChild(h("p", "lead", "كل سؤال وتحته اختياراته، والإجابة الصح معلّمة، وبعدها الشرح والمصدر. قراءة بس - مفيش اختيار ولا تصحيح ولا نتيجة."));
   app.appendChild(h("p", "expnote", "كل الشروح تحت الأسئلة من كتابة Instinct، وكل شرح جنبه مصدره من المحاضرة: الملف ورقم الشريحة."));
 
-  /* بار البحث: أيقونة + placeholder واضح + autofocus */
+  /* بار البحث: أيقونة + placeholder واضح، من غير autofocus (الصفحة تفتح والكيبورد مقفول) */
   var bar = h("div", "rsearch");
   var sic = h("span", "rsic");
   sic.setAttribute("aria-hidden", "true");
@@ -2607,19 +2634,27 @@ function renderRead(){
     setNavH();
   }
 
+  /* لون البوكس بيدل على الحالة: أزرق = عادي · أخضر = فيه نتائج · أحمر = مفيش نتائج */
+  function fieldState(st){
+    field.classList.toggle("ok", st === "ok");
+    field.classList.toggle("no", st === "no");
+    inp.setAttribute("data-state", st || "idle");
+  }
+
   function runSearch(){
     var qs = rdNorm(inp.value).split(" ").filter(function(w){ return !!w; });
-    if(!qs.length){ if(dirty) restore(); more.hidden = true; nores.hidden = true; setNavH(); return; }
+    if(!qs.length){ fieldState(""); if(dirty) restore(); more.hidden = true; nores.hidden = true; setNavH(); return; }
     hits = findHits(qs);
     shown = Math.min(PAGE, hits.length);
     paintHits();
+    fieldState(hits.length ? "ok" : "no");
   }
 
   function onInput(){
     xb.hidden = !inp.value;
     if(timer){ clearTimeout(timer); timer = null; }
-    if(!inp.value.trim()){ runSearch(); return; }
-    timer = setTimeout(function(){ timer = null; runSearch(); }, DEB);
+    /* البحث فوري مع كل حرف عشان لون البوكس يتغيّر في نفس اللحظة */
+    runSearch();
   }
 
   inp.addEventListener("input", onInput);
@@ -2634,9 +2669,7 @@ function renderRead(){
 
   setNavH();
   window.scrollTo(0, 0);
-  /* المؤشر جوه خانة البحث أول ما الشاشة تفتح، من غير ما الصفحة تنط لتحت */
-  try{ inp.focus({ preventScroll: true }); }
-  catch(e){ try{ inp.focus(); }catch(e2){} }
+  /* مفيش autofocus: الصفحة تفتح من غير كيبورد ومن غير تحديد على بوكس البحث */
 }
 
 /* ===== كارت الشرح المطوي (بيتفتح بالزرار) ===== */
