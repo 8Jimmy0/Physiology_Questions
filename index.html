@@ -1755,6 +1755,44 @@ var prevBtn = document.getElementById("prev");
 var swapBtn = document.getElementById("swap");
 var state = null;
 var pickedUnit = null;
+/* [اضافة] أكتر من محاضرة + عشوائي في المختار */
+var pickedUnits = [];
+var pickRandom = false;
+function pickCount(){ var n = 0; pickedUnits.forEach(function(u){ n += (UNITS[u] && UNITS[u].count ? UNITS[u].count : 0); }); return n; }
+function pickLabel(){
+  if(!pickedUnits.length) return "لسه مختارش محاضرة";
+  var t = pickedUnits.map(function(u){ return UNITS[u].short || UNITS[u].title; });
+  if(t.length <= 2) return t.join(" + ");
+  return t.slice(0, 2).join(" + ") + " + " + (t.length - 2) + " كمان";
+}
+function lessonLabel(){
+  if(state && state.units && state.units.length > 1){
+    var t = state.units.map(function(u){ return UNITS[u].short; });
+    if(t.length <= 2) return t.join(" + ");
+    return t.slice(0, 2).join(" + ") + " + " + (t.length - 2) + " كمان";
+  }
+  return UNITS[state.unit].short;
+}
+function lessonSub(){
+  if(state && state.units && state.units.length > 1) return state.units.length + " محاضرات";
+  return UNITS[state.unit].sub;
+}
+/* [اضافة] الأسئلة المتبقية في المحاضرات المختارة */
+function lessonLeft(){
+  var us = pickedUnits.length ? pickedUnits : (pickedUnit !== null ? [pickedUnit] : []);
+  var tot = 0;
+  us.forEach(function(u){ tot += (UNITS[u] && UNITS[u].count ? UNITS[u].count : 0); });
+  if(!us.length) return { total: 0, left: 0 };
+  var saved = loadProgress();
+  if(saved && !saved.finished && saved.mode === "lesson" && saved.seq && saved.unit === us[0]){
+    var ansN = 0;
+    Object.keys(saved.ans || {}).forEach(function(k){ ansN++; });
+    var left = saved.seq.length - ansN;
+    if(left < 0) left = 0;
+    return { total: tot, left: left };
+  }
+  return { total: tot, left: tot };
+}
 /* موضع شاشة البداية وقت فتح القايمة، والموضع اللي نرجعه بعد اختيار القسم */
 var pickScroll = 0;
 var keepScroll = null;
@@ -2361,19 +2399,19 @@ function renderStart(){
 
   var c1 = h("div", "card");
   c1.appendChild(h("h2", null, "اختار الوضع"));
-  c1.appendChild(h("p", "sub", "الأوضاع التانية: انت اللي تختار عدد الأسئلة من البوب، ونتيجة بعد كل جولة، والنتيجة الكلية في الآخر."));
+  c1.appendChild(h("p", "sub", "الأوضاع التانية: انت اللي تختار حجم الجولة من البوب (٢٥ أو ٥٠)، ونتيجة بعد كل جولة، والجولة مستمرة لحد آخر سؤال، والنتيجة الكلية في الآخر."));
 
   var exb = h("button", "big mode2 blue");
   exb.appendChild(h("div", null, "امتحان الميدترم"));
   exb.appendChild(h("div", "bsub", MID_N + " سؤال"));
-  exb.appendChild(h("div", "bsub2", "من غير تصحيح أثناء الحل · النتيجة والمراجعة بعد التسليم"));
+  exb.appendChild(h("div", "bsub2", "تصحيح فوري أو في الآخر، انت اللي تختار · والنتيجة والمراجعة بعد التسليم في الحالتين"));
   exb.onclick = function(){ askReveal(startMid); };
   c1.appendChild(exb);
   var mcqN = mcqIndices().length, tfN = tfIndices().length;
-  function roundsSub(n){ var r = Math.ceil(n / 50); return r + roundWord(r); }
+  function roundsSub(n){ return "الجولة مستمرة لحد آخر سؤال"; }
   /* كل ملف أسئلة بياخد نفس الزرار الأزرق، مفيش ملف بلون مختلف */
   var practice = SOURCES.filter(function(src){ return !src.exam; }).map(function(src){
-    return [src.name, src.items.length, src.sub || ("كل أسئلة ملفها، مخلوطة على المواضيع · تختار ٢٥ أو ٥٠ من البوب"),
+    return [src.name, src.items.length, src.sub || ("كل أسئلة ملفها، مخلوطة على المواضيع · تختار ٢٥ أو ٥٠، والجولة مستمرة لحد آخر سؤال"),
             function(){ startSource(src.id); }, true];
   });
   practice.concat([
@@ -2392,24 +2430,39 @@ function renderStart(){
   app.appendChild(c1);
 
   var c2 = h("div", "card");
-  c2.appendChild(h("h2", null, "محاضرة واحدة بس"));
-  c2.appendChild(h("p", "sub", "اختار المحاضرة من الزرار اللي تحت، وبعدين ابدأ."));
-  var pick = h("button", "pick");
-  pick.appendChild(h("span", "pick-cap", "اختار المحاضرة"));
-  var pv = h("span", "pick-val" + (pickedUnit === null ? " none" : ""));
-  pv.textContent = pickedUnit === null ? "لسه مختارش محاضرة" : UNITS[pickedUnit].title;
+  c2.appendChild(h("h2", null, "محاضرة واحدة أو أكتر"));
+  c2.appendChild(h("p", "sub", "اختار من الزرار اللي تحت. تقدر تحدد أكتر من محاضرة، وتشغّل عشوائي بينهم."));
+  var pick = h("button", "pick cta");
+  pick.appendChild(h("span", "pick-cap", pickedUnits.length > 1 ? "المحاضرات المختارة" : "اختار المحاضرة"));
+  var pv = h("span", "pick-val" + (pickedUnits.length ? "" : " none"));
+  pv.textContent = pickLabel();
   pick.appendChild(pv);
-  pick.appendChild(h("span", "pick-hint", "دوس هنا تفتح قايمة المحاضرات"));
+  pick.appendChild(h("span", "pick-hint", pickedUnits.length ? (pickCount() + " سؤال في " + pickedUnits.length + " محاضرة") : "دوس هنا تفتح قايمة المحاضرات"));
+  if(pickedUnits.length){
+    var lft = lessonLeft();
+    pick.appendChild(h("span", "pick-left", "فاضل " + lft.left + " سؤال"));
+  }
   pick.onclick = function(){ pickScroll = window.scrollY; pushScreen({ t: "pick" }); renderPicker(); };
   c2.appendChild(pick);
 
-  var b2 = h("button", "big", pickedUnit === null ? "ابدأ المحاضرة" : "ابدأ المحاضرة دي");
-  b2.disabled = (pickedUnit === null);
-  if(pickedUnit !== null) b2.appendChild(h("div", "bsub", UNITS[pickedUnit].count + " سؤال"));
+  if(pickedUnits.length){
+    var rw = h("label", "qzprand qzprand2");
+    var rb = document.createElement("input");
+    rb.type = "checkbox";
+    rb.checked = !!pickRandom;
+    rb.onchange = function(){ pickRandom = !!rb.checked; };
+    rw.appendChild(rb);
+    rw.appendChild(h("span", null, "عشوائي في الأسئلة المختارة"));
+    c2.appendChild(rw);
+  }
+
+  var b2 = h("button", "big", pickedUnits.length ? "ابدأ المحاضرة دي" : "ابدأ المحاضرة");
+  b2.disabled = !pickedUnits.length;
+  if(pickedUnits.length) b2.appendChild(h("div", "bsub", pickCount() + " سؤال"));
   b2.onclick = function(){ askReveal(startLesson); };
   c2.appendChild(b2);
-  if(pickedUnit === null) c2.appendChild(h("p", "hint", "لازم تختار المحاضرة الأول."));
-  app.appendChild(c2);
+  if(!pickedUnits.length) c2.appendChild(h("p", "hint", "لازم تختار المحاضرة الأول."));
+  app.insertBefore(c2, c1);
   app.appendChild(h("p", "hint", "يشتغل من غير إنترنت ومن غير أي حساب."));
   setNavH();
   if(keepScroll === null){ window.scrollTo(0, 0); }
@@ -2423,7 +2476,35 @@ function renderPicker(){
   renderTopbar(false);
   app.innerHTML = "";
   app.appendChild(h("h1", null, "اختار المحاضرة"));
-  app.appendChild(h("p", "lead", PICK_UNITS.length + " محاضرات في مجموعتين · دوس على المحاضرة وهترجع للبداية وهي مختارة."));
+  app.appendChild(h("p", "lead", PICK_UNITS.length + " محاضرات في مجموعتين · دوس على المحاضرة عشان تحددها، وتقدر تحدد أكتر من واحدة."));
+
+  var boxes = {}, doneBtn = null, cntEl = null, randBox = null, startBtn = null;
+  function paint(){
+    PICK_UNITS.forEach(function(ui){
+      var b = boxes[ui];
+      if(!b) return;
+      var on = pickedUnits.indexOf(ui) >= 0;
+      if(b.classList.contains("on") !== on) b.classList.toggle("on", on);
+      b.setAttribute("aria-pressed", on ? "true" : "false");
+      var mk = b.querySelector(".pickmark");
+      if(mk){ var w = on ? "\u2713" : ""; if(mk.textContent !== w) mk.textContent = w; }
+    });
+    if(cntEl) cntEl.textContent = pickedUnits.length ? ("مختار: " + pickedUnits.length) : "اختار محاضرة واحدة على الأقل";
+    if(doneBtn) doneBtn.disabled = !pickedUnits.length;
+    if(randBox) randBox.disabled = !pickedUnits.length;
+    if(startBtn){
+      var multi = pickedUnits.length > 1;
+      if(multi && startBtn.hidden){ startBtn.hidden = false; startBtn.classList.add("in"); }
+      else if(!multi && !startBtn.hidden){ startBtn.hidden = true; startBtn.classList.remove("in"); }
+    }
+  }
+  function togglePick(ui){
+    var i = pickedUnits.indexOf(ui);
+    if(i >= 0) pickedUnits.splice(i, 1); else pickedUnits.push(ui);
+    pickedUnit = pickedUnits.length ? pickedUnits[0] : null;
+    paint();
+  }
+
   UNIT_GROUPS.forEach(function(g){
     var list = PICK_UNITS.filter(function(ui){ return unitGroup(UNITS[ui]) === g.key; });
     if(!list.length) return;
@@ -2436,27 +2517,74 @@ function renderPicker(){
     list.forEach(function(ui){
       var u = UNITS[ui];
       var b = h("button", "pick");
+      b.type = "button";
+      b.appendChild(h("span", "pickmark", "+"));
       b.appendChild(h("span", "pick-cap", u.count + " سؤال"));
       b.appendChild(h("span", "pick-val", u.title));
       var sub = h("span", "pick-hint", u.sub); sub.setAttribute("dir", "ltr"); sub.style.textAlign = "right";
       b.appendChild(sub);
-      b.onclick = function(){ keepScroll = pickScroll; pickedUnit = ui; history.back(); };
+      b.onclick = function(){ togglePick(ui); };
+      boxes[ui] = b;
       app.appendChild(b);
     });
   });
+
+  app.appendChild(h("div", "qzpspace"));
+  var bar = h("div", "qzpbar");
+  var row = h("div", "qzprow");
+  cntEl = h("span", "qzpcnt", "");
+  row.appendChild(cntEl);
+  doneBtn = h("button", "qzpgo", "تم");
+  doneBtn.type = "button";
+  doneBtn.onclick = function(){
+    if(!pickedUnits.length) return;
+    pickedUnit = pickedUnits[0];
+    keepScroll = pickScroll;
+    history.back();
+  };
+  row.appendChild(doneBtn);
+  bar.appendChild(row);
+  var rl = h("label", "qzprand");
+  randBox = document.createElement("input");
+  randBox.type = "checkbox";
+  randBox.checked = !!pickRandom;
+  randBox.onchange = function(){ pickRandom = !!randBox.checked; };
+  rl.appendChild(randBox);
+  rl.appendChild(h("span", null, "عشوائي في الأسئلة المختارة"));
+  var allBtn = h("button", "qzpall", "تحديد الكل");
+  allBtn.type = "button";
+  allBtn.onclick = function(){
+    if(pickedUnits.length === PICK_UNITS.length){ pickedUnits = []; }
+    else { pickedUnits = PICK_UNITS.slice(); }
+    pickedUnit = pickedUnits.length ? pickedUnits[0] : null;
+    paint();
+  };
+  var rrow = h("div", "qzprrow");
+  rrow.appendChild(rl);
+  rrow.appendChild(allBtn);
+  bar.appendChild(rrow);
+
+  /* [اضافة] زرار «ابدأ» ثابت بيظهر لما يتحدد أكتر من محاضرة */
+  startBtn = h("button", "qzpstart", "ابدأ");
+  startBtn.type = "button";
+  startBtn.hidden = true;
+  startBtn.onclick = function(){ if(doneBtn) doneBtn.onclick(); };
+  bar.appendChild(startBtn);
+
   var back = h("button", "ghost", "رجوع من غير تغيير");
   back.style.marginTop = "4px";
   back.onclick = function(){ history.back(); };
   app.appendChild(back);
+  app.appendChild(bar);
+  paint();
   setNavH();
   window.scrollTo(0, 0);
 }
 
 /* ===== الجلسة ===== */
 function roundCount(){ var n = state.seq.length, b = ROUND || 50; return Math.max(1, Math.ceil(n / b)); }
-function roundSpan(rc){ var n = state.seq.length, k = roundCount(), base = Math.floor(n / k), rem = n % k;
-  var st = (rc - 1) * base + Math.min(rc - 1, rem), sz = base + (rc <= rem ? 1 : 0); return [st, st + sz]; }
-function roundOf(pos){ var k = roundCount(); for(var r = 1; r <= k; r++){ if(pos < roundSpan(r)[1]) return r - 1; } return k - 1; }
+function roundSpan(rc){ var n = state.seq.length, b = ROUND || 50; var st = (rc - 1) * b; return [st, Math.min(st + b, n)]; }
+function roundOf(pos){ var b = ROUND || 50; return Math.floor(pos / b); }
 function roundStart(rc){ return roundSpan(rc)[0]; }
 function roundEndPos(rc){ return roundSpan(rc)[1]; }
 function startRandom(){ startSession("random", shuffled(allIndices()), null); }
@@ -2464,16 +2592,26 @@ function startSource(id){ startSession(id, shuffled(SRC_IDX[id]), null); }
 function startMcq(){ startSession("mcq", shuffled(mcqIndices()), null); }
 function startTf(){ startSession("tf", shuffled(tfIndices()), null); }
 function startLesson(){
-  if(pickedUnit === null) return;
-  startSession("lesson", unitIndices(pickedUnit), pickedUnit);
+  var us = pickedUnits.slice();
+  if(!us.length && pickedUnit !== null) us = [pickedUnit];
+  /* احتياط: لو الجلسة جاية من «كمل من حيث وقفت» مفيش محاضرة مختارة، فناخدها من الحالة نفسها */
+  if(!us.length && state && state.mode === "lesson"){
+    if(state.units && state.units.length) us = state.units.slice();
+    else if(state.unit !== null && state.unit !== undefined) us = [state.unit];
+  }
+  if(!us.length) return;
+  var idx = [];
+  us.forEach(function(u){ idx = idx.concat(unitIndices(u)); });
+  if(pickRandom) idx = shuffled(idx);
+  startSession("lesson", idx, us[0]);
+  if(state) state.units = us;
 }
 function startSession(mode, seq, unit){
   nav.sid++;
   clearProgress();
-  /* [اضافة] عدد اسئلة الجلسة من البوب: 25 / 50 / الكل */
+  /* [اضافة] حجم الجولة من البوب: 25 / 50 / الكل - والجولة نفسها مستمرة لحد آخر سؤال */
   var qzLim = (typeof window.__QZlimit === 'number' && window.__QZlimit > 0) ? window.__QZlimit : 0;
-  if(qzLim && seq.length > qzLim) seq = seq.slice(0, qzLim);
-  ROUND = qzLim || 50;
+  ROUND = qzLim > 0 ? qzLim : Math.max(1, seq.length);
   state = { mode: mode, unit: unit, seq: seq, pos: 0, answers: {}, sid: nav.sid };
   replaceScreen({ t: "q", sid: nav.sid, pos: 0 });
   renderQuestion();
@@ -3176,7 +3314,7 @@ function renderRoundEnd(rc){
   renderTopbar(true);
   app.innerHTML = "";
   app.appendChild(h("h1", null, "نتيجة الجولة " + rc + " من " + roundCount()));
-  app.appendChild(h("p", "lead", (state.mode === "lesson" ? UNITS[state.unit].short + " \u00B7 " + UNITS[state.unit].sub + " · " : modeName() + " · ") + st.total + " سؤال في الجولة"));
+  app.appendChild(h("p", "lead", (state.mode === "lesson" ? lessonLabel() + " \u00B7 " + lessonSub() + " · " : modeName() + " · ") + st.total + " سؤال في الجولة"));
 
   var card = h("div", "card");
   card.appendChild(scoreRow(st.correct, st.total));
@@ -3247,10 +3385,10 @@ function renderFinal(){
   saveFinished();
   app.innerHTML = "";
   var title = state.mode === "lesson"
-    ? "نتيجة المحاضرة - " + UNITS[state.unit].short + " \u00B7 " + UNITS[state.unit].sub
+    ? "نتيجة المحاضرة - " + lessonLabel() + " \u00B7 " + lessonSub()
     : "النتيجة الكلية - " + modeName() + " · " + state.seq.length + " سؤال";
   app.appendChild(h("h1", null, title));
-  if(state.mode === "lesson") app.appendChild(h("p", "lead", UNITS[state.unit].title));
+  if(state.mode === "lesson") app.appendChild(h("p", "lead", (state.units && state.units.length > 1) ? state.units.map(function(u){ return UNITS[u].title; }).join(" + ") : UNITS[state.unit].title));
 
   /* التلات أزرار تحت الهيدر فوق الكارت، بنفس ترتيب وشكل أزرار نتيجة الجولة */
   var btns = h("div", "topact");
@@ -4060,6 +4198,7 @@ html[data-theme="black"] #app .q .qt .tw,html[data-theme="black"] #app .opts .op
 .revovl .qzopt{flex:1 1 auto;min-width:92px;background:var(--btns);color:var(--btns-ink);border:1px solid var(--line);
   border-radius:14px;padding:10px 8px;font:inherit;font-size:14.5px;font-weight:800;cursor:pointer}
 .revovl .qzopt.on{border-color:#1F5FBF;background:var(--pick);color:var(--link)}
+.revovl .qzn-note{font-size:12px;font-weight:700;color:var(--muted);margin:8px 0 0;line-height:1.6}
 </style>
 
 <script>
@@ -4556,9 +4695,7 @@ html[data-theme="black"] #app .q .qt .tw,html[data-theme="black"] #app .opts .op
     if(!card || !rowbtns) return;
     /* الميدترم: مقفول على «في الآخر» + عدد ثابت */
     if(/امتحان الميدترم/.test(lastMode)){
-      var ropts = ov.querySelectorAll(".revopt");
-      if(ropts.length > 1){ ropts[0].style.display = "none"; ropts[1].click(); }
-      var fixed = el2("div", "qzn-t", "عدد الأسئلة: 20 سؤال (ثابت)");
+      var fixed = el2("div", "qzn-t", "20 سؤال · انت اللي تختار فوري أو في الآخر · والنتيجة والمراجعة بعد التسليم في الحالتين");
       fixed.style.margin = "14px 0 2px";
       card.insertBefore(fixed, rowbtns);
       return;
@@ -4602,6 +4739,7 @@ html[data-theme="black"] #app .q .qt .tw,html[data-theme="black"] #app .opts .op
       btns.push(b); row.appendChild(b);
     });
     wrap.appendChild(row);
+    wrap.appendChild(el2("div", "qzn-note", "الجولة مستمرة لحد آخر سؤال في القسم، مش بتقف عند الرقم."));
     card.insertBefore(wrap, rowbtns);
   }
 
@@ -4637,16 +4775,21 @@ html[data-theme="black"] #app .qsave.on{background:#16A34A;border-color:#16A34A;
 /* ===== الزرار العائم: سهم + عدّاد، بيتسحب ويلزق على الجنب ===== */
 #qzfab{position:fixed;left:0;top:120px;z-index:60;opacity:.72;transition:opacity .18s ease;touch-action:none}
 #qzfab.on,#qzfab:hover,#qzfab:focus-within{opacity:1}
-#qzfab button{width:40px;height:52px;border-radius:0 13px 13px 0;border:1px solid rgba(31,95,191,.45);border-left:0;
-  background:rgba(255,255,255,.82);color:#1F5FBF;font:inherit;font-size:24px;font-weight:700;line-height:1;cursor:grab;
+#qzfab button{width:34px;height:44px;border-radius:0 11px 11px 0;border:1px solid rgba(31,95,191,.45);border-left:0;
+  background:rgba(255,255,255,.82);color:#1F5FBF;font:inherit;font-size:20px;font-weight:700;line-height:1;cursor:grab;
   display:flex;align-items:center;justify-content:center;position:relative;box-shadow:2px 2px 10px rgba(16,32,64,.18);
   -webkit-tap-highlight-color:transparent;padding:0}
-#qzfab.sideR button{border-radius:13px 0 0 13px;border-left:1px solid rgba(31,95,191,.45);border-right:0;
+#qzfab.sideR button{border-radius:11px 0 0 11px;border-left:1px solid rgba(31,95,191,.45);border-right:0;
   box-shadow:-2px 2px 10px rgba(16,32,64,.18)}
 html[data-theme="black"] #qzfab button{background:rgba(26,30,38,.85);color:#9CC4F7;border-color:rgba(127,176,245,.45)}
-#qzfab .qzbadge{position:absolute;bottom:-4px;right:-6px;min-width:18px;height:18px;border-radius:9px;
-  background:#1F5FBF;color:#fff;font-size:11px;font-weight:800;display:flex;align-items:center;justify-content:center;padding:0 4px}
-#qzfab.sideR .qzbadge{right:auto;left:-6px}
+#qzfab .qzbadge{position:absolute;bottom:-4px;right:-6px;min-width:16px;height:16px;border-radius:8px;
+  background:#1F5FBF;color:#fff;font-size:10px;font-weight:800;display:flex;align-items:center;justify-content:center;padding:0 4px}
+#qzfab.sideR .qzbadge{right:auto;left:-7px}
+/* وانت بتسحب: دايرة نضيفة. ولما يلزق في الجنب: شكله المعتاد */
+#qzfab button{transition:width .22s cubic-bezier(.22,.61,.36,1),height .22s cubic-bezier(.22,.61,.36,1),border-radius .22s cubic-bezier(.22,.61,.36,1),box-shadow .22s ease}
+#qzfab.drag button,#qzfab.drag.sideR button{width:44px;height:44px;border-radius:50%;
+  border:1px solid rgba(31,95,191,.45);box-shadow:0 8px 20px rgba(16,32,64,.26)}
+html[data-theme="black"] #qzfab.drag button,html[data-theme="black"] #qzfab.drag.sideR button{border-color:rgba(127,176,245,.45)}
 
 /* ===== شاشة الأسئلة للمراجعة ===== */
 #qzrv{position:fixed;inset:0;z-index:70;background:rgba(8,14,26,.5);display:flex;align-items:flex-end;justify-content:center}
@@ -4714,6 +4857,70 @@ html[data-theme="black"] #qzfab button{background:rgba(26,30,38,.85);color:#9CC4
 #qztext .qztactions button{flex:1 1 88px;padding:10px 6px;font-size:13.5px;min-width:0}
 #qztext button.qztcopy{background:var(--bg2);color:var(--link);border-color:var(--link)}
 #qztext button[disabled]{opacity:.5}
+#qztext .qzthd{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin:0 0 6px}
+#qztext .qztnum{font-size:12.5px;font-weight:800;color:var(--muted)}
+#qztext .qztempty{font-size:13.5px;line-height:1.8;color:var(--muted);margin:10px 0 0}
+#qztext .qztacts{display:flex;gap:8px;margin:8px 0 0;flex-wrap:wrap}
+#qztext .qztdel{flex:0 0 auto;font:inherit;font-size:12px;font-weight:800;color:var(--bad);background:transparent;
+  border:1px solid var(--line);border-radius:999px;padding:4px 12px;cursor:pointer;line-height:1.6}
+#qztext .qztfoot{display:flex;gap:8px;margin:14px 0 0;flex-wrap:wrap}
+#qztext .qztfoot button{flex:1 1 120px;border-radius:14px;padding:12px;font:inherit;font-size:14.5px;font-weight:800;cursor:pointer;
+  background:var(--btns);color:var(--btns-ink);border:1px solid var(--line)}
+#qztext button.qztclear{background:none;color:var(--bad);border-color:var(--line)}
+#qztext button.qztback{background:#1F5FBF;color:#fff;border-color:#1F5FBF}
+#qztext .qztboxwrap{margin:0 0 12px}
+#qztext .qztboxhd{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 6px}
+#qztext .qztboxt{font-size:12.5px;font-weight:800;color:var(--muted)}
+#qztext button.qztboxcp{flex:0 0 auto;font:inherit;font-size:12.5px;font-weight:800;color:#fff;background:#1F5FBF;
+  border:1px solid #1F5FBF;border-radius:999px;padding:6px 14px;cursor:pointer;line-height:1.6}
+#qztext .qztbox{width:100%;box-sizing:border-box;min-height:220px;max-height:42vh;resize:vertical;
+  background:var(--bg2);color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:12px;
+  font:inherit;font-size:14px;line-height:1.85;white-space:pre-wrap;overflow:auto;direction:ltr;text-align:left;
+  -webkit-user-select:text;user-select:text}
+
+/* ===== اختيار المحاضرة: تحديد أكتر من واحدة + عشوائي ===== */
+#app .pick{position:relative}
+#app .pick .pickmark{position:absolute;left:12px;top:50%;transform:translateY(-50%);width:28px;height:28px;border-radius:50%;
+  background:var(--discbg);color:var(--muted);display:flex;align-items:center;justify-content:center;
+  font-size:15px;font-weight:800;line-height:1;direction:ltr}
+#app .pick.on{box-shadow:0 0 0 2px #1F5FBF inset}
+#app .pick.on .pickmark{background:#1F5FBF;color:#fff}
+#app .pick.on .pick-val{color:var(--link)}
+#app .qzpbar{position:sticky;bottom:0;z-index:6;background:var(--bg);border-top:1px solid var(--line);
+  padding:10px 0 10px;margin-top:14px;display:flex;flex-direction:column;gap:9px;box-shadow:0 -10px 18px -14px rgba(0,0,0,.35)}
+#app .qzprow{display:flex;align-items:center;justify-content:space-between;gap:10px}
+#app .qzpcnt{font-size:13px;font-weight:700;color:var(--muted)}
+#app .qzpgo{flex:0 0 auto;border-radius:14px;padding:11px 24px;font:inherit;font-size:15px;font-weight:800;
+  background:#1F5FBF;color:#fff;border:1px solid #1F5FBF;cursor:pointer}
+#app .qzpgo[disabled]{opacity:.45}
+#app .qzprand{display:inline-flex;align-items:center;gap:9px;font-size:13.5px;font-weight:700;color:var(--ink);cursor:pointer;user-select:none}
+#app .qzprand input{width:18px;height:18px;margin:0;accent-color:#1F5FBF;cursor:pointer}
+#app .qzprand2{margin-top:10px}
+
+/* ===== زرار المحاضرات: مدخل أساسي واضح ===== */
+#app .pick.cta{background:#1F5FBF;border:1px solid #1F5FBF;border-radius:18px;padding:16px 18px;
+  box-shadow:0 10px 24px -12px rgba(31,95,191,.75)}
+#app .pick.cta .pick-cap{color:rgba(255,255,255,.88);font-size:12.5px}
+#app .pick.cta .pick-val{color:#fff;font-size:19px;line-height:1.45;margin-top:4px}
+#app .pick.cta .pick-val.none{color:#fff;opacity:.95}
+#app .pick.cta .pick-hint{color:rgba(255,255,255,.85);margin-top:8px}
+#app .pick.cta .pick-left{display:inline-flex;align-items:center;gap:6px;margin-top:10px;
+  background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.5);color:#fff;
+  font-size:13px;font-weight:800;border-radius:999px;padding:5px 14px}
+#app .pick.cta:hover{box-shadow:0 12px 26px -12px rgba(31,95,191,.85)}
+#app .pick.cta .pickmark{background:rgba(255,255,255,.22);color:#fff;border:0}
+#app .qzpstart{width:100%;margin-top:2px;border-radius:14px;padding:14px;font:inherit;font-size:16px;font-weight:900;
+  background:#16A34A;color:#fff;border:1px solid #16A34A;cursor:pointer;box-shadow:0 8px 18px -10px rgba(22,163,74,.85)}
+#app .qzpstart[hidden]{display:none}
+#app .qzpstart.in{animation:qzpop .2s ease}
+@keyframes qzpop{from{transform:translateY(12px);opacity:0}to{transform:translateY(0);opacity:1}}
+#app .qzpspace{height:26px}
+#app .pick.on{background:var(--pick)}
+#app .pick .pickmark{background:transparent;border:2px solid var(--muted);color:transparent;font-size:14px}
+#app .pick.on .pickmark{background:#1F5FBF;border-color:#1F5FBF;color:#fff}
+#app .qzprrow{display:flex;align-items:center;justify-content:space-between;gap:10px}
+#app .qzpall{flex:0 0 auto;font:inherit;font-size:12.5px;font-weight:800;color:var(--link);background:transparent;
+  border:1px solid var(--line);border-radius:999px;padding:6px 13px;cursor:pointer;line-height:1.6}
 
 /* ===== شرح أول مرة ===== */
 #qzon{position:fixed;inset:0;z-index:74;background:rgba(8,14,26,.6);display:flex;align-items:center;justify-content:center;padding:16px}
@@ -4805,6 +5012,8 @@ html[data-theme="black"] #qzfab button{background:rgba(26,30,38,.85);color:#9CC4
 
   function sync(){
     var n = read().length;
+    var tb = document.querySelector("#qztext .qztbox");
+    if(tb && !tb._edited){ var tv = textOf(); if(tb.value !== tv) tb.value = tv; }
     var b = document.querySelector("#qzfab .qzbadge");
     if(b && b.textContent !== String(n)) b.textContent = n;
     var c = document.querySelector("#app .qzrcard .qzrcount");
@@ -4910,28 +5119,20 @@ html[data-theme="black"] #qzfab button{background:rgba(26,30,38,.85);color:#9CC4
     return parts.join("  |  ");
   }
   function blockText(it, n){
+    /* [شكل النسخ] رقم السؤال + الاختيارات بس، من غير محاضرة ولا صفحة ولا علامة صح */
     var NL = String.fromCharCode(10), out = [], f = fullOf(it);
     out.push((n != null ? (n + ") ") : "") + it.q);
-    var meta = metaOf(it);
-    if(meta) out.push("   " + meta);
     for(var i = 0; i < f.o.length; i++){
       out.push("   " + AB.charAt(i) + ") " + f.o[i]);
     }
-    var al = ansLabel(f);
-    if(al) out.push("   \u2713 الإجابة الصحيحة: " + al);
     return out.join(NL);
   }
   function textOf(arr){
     var a = arr || read();
     if(!a.length) return "";
-    var NL = String.fromCharCode(10), out = [], last = null;
-    a.forEach(function(it, i){
-      var g = it.f || "أسئلة تانية";
-      if(g !== last){ out.push((i ? NL : "") + "== " + g + " ==" + NL); last = g; }
-      out.push(blockText(it, i + 1));
-      out.push("");
-    });
-    return out.join(NL);
+    var NL = String.fromCharCode(10), out = [];
+    a.forEach(function(it, i){ out.push(blockText(it, i + 1)); });
+    return out.join(NL + NL);
   }
 
   function showText(){
@@ -4940,7 +5141,26 @@ html[data-theme="black"] #qzfab button{background:rgba(26,30,38,.85);color:#9CC4
     var items = read();
     var ov = el("div"); ov.id = "qztext";
     var card = el("div", "qztcard");
-    card.appendChild(el("h2", null, "كل الأسئلة المحفوظة - نص مقروء"));
+
+    var hd = el("div", "qzthd");
+    hd.appendChild(el("h2", null, "الأسئلة المحفوظة"));
+    var num = el("span", "qztnum", items.length + " سؤال محفوظ");
+    hd.appendChild(num);
+    card.appendChild(hd);
+
+    function close(){ if(ov.parentNode) ov.parentNode.removeChild(ov); }
+
+    if(!items.length){
+      card.appendChild(el("p", "qztempty", "مفيش أسئلة محفوظة لسه. دوس «حفظ السؤال للمراجعة» تحت أي سؤال وهو هيبان هنا."));
+      var re0 = el("div", "qztactions");
+      var cl0 = el("button", null, "إغلاق"); cl0.type = "button"; cl0.onclick = close;
+      re0.appendChild(cl0);
+      card.appendChild(re0);
+      ov.appendChild(card);
+      ov.onclick = function(e){ if(e.target === ov) close(); };
+      document.body.appendChild(ov);
+      return;
+    }
 
     var sel = [];
     var cnt = el("span", "qztcnt", "محدد: 0");
@@ -4952,17 +5172,23 @@ html[data-theme="black"] #qzfab button{background:rgba(26,30,38,.85);color:#9CC4
 
     var row = el("div", "qztactions");
     var cpAll = el("button", "qzcopy", "انسخ الكل"); cpAll.type = "button";
-    cpAll.onclick = function(){ copyText(textOf(items), function(ok){ toast(ok ? "\u2713 اتنسخ" : "مش قادر أنسخ"); }); };
+    cpAll.onclick = function(){ copyText(textOf(items), function(ok){ toast(ok ? "✓ اتنسخ" : "مش قادر أنسخ"); }); };
     var cpSel = el("button", "qztcopy", "انسخ المحدد"); cpSel.type = "button";
     cpSel.onclick = function(){
       var pick = sel.slice().sort(function(x, y){ return x - y; });
       if(!pick.length) return;
       var txt = textOf(pick.map(function(i){ return items[i]; }));
-      copyText(txt, function(ok){ toast(ok ? ("\u2713 اتنسخ " + pick.length + " سؤال") : "مش قادر أنسخ"); });
+      copyText(txt, function(ok){ toast(ok ? ("✓ اتنسخ " + pick.length + " سؤال") : "مش قادر أنسخ"); });
     };
-    var cl = el("button", null, "إغلاق"); cl.type = "button";
-    cl.onclick = function(){ if(ov.parentNode) ov.parentNode.removeChild(ov); };
-    row.appendChild(cpAll); row.appendChild(cpSel); row.appendChild(cl);
+    var cl = el("button", null, "إغلاق"); cl.type = "button"; cl.onclick = close;
+    var clr = el("button", "qztclear", "مسح الكل"); clr.type = "button";
+    clr.onclick = function(){
+      var okc = true;
+      try { okc = window.confirm("تمسح كل الأسئلة المحفوظة؟ مش هتقدر ترجعهم."); } catch(e){}
+      if(!okc) return;
+      write([]); sync(); showText();
+    };
+    row.appendChild(cpAll); row.appendChild(cpSel); row.appendChild(clr);
 
     var head = el("div", "qzthead");
     var allBox = document.createElement("input");
@@ -4978,6 +5204,23 @@ html[data-theme="black"] #qzfab button{background:rgba(26,30,38,.85);color:#9CC4
     sticky.appendChild(row);
     sticky.appendChild(head);
     card.appendChild(sticky);
+
+    /* [اضافة] تكست بوكس كبير فيه كل المحفوظ بنفس شكل النسخ */
+    var boxWrap = el("div", "qztboxwrap");
+    var boxHd = el("div", "qztboxhd");
+    boxHd.appendChild(el("span", "qztboxt", "نص كل المحفوظ - تقدر تحدد وتعدل وتنسخ"));
+    var cpBox = el("button", "qztboxcp", "انسخ الكل"); cpBox.type = "button";
+    cpBox.onclick = function(){ copyText(ta.value, function(ok){ toast(ok ? "\u2713 اتنسخ" : "مش قادر أنسخ"); }); };
+    boxHd.appendChild(cpBox);
+    boxWrap.appendChild(boxHd);
+    var ta = document.createElement("textarea");
+    ta.className = "qztbox";
+    ta.setAttribute("dir", "ltr");
+    ta.setAttribute("spellcheck", "false");
+    ta.value = textOf(items);
+    ta.oninput = function(){ ta._edited = true; };
+    boxWrap.appendChild(ta);
+    card.appendChild(boxWrap);
 
     var list = el("div", "qztlist");
     var last = null;
@@ -5001,24 +5244,37 @@ html[data-theme="black"] #qzfab button{background:rgba(26,30,38,.85);color:#9CC4
       var qt = el("div", "qztq", (idx + 1) + ") " + it.q);
       qt.setAttribute("dir", "ltr");
       top.appendChild(qt);
-      var cp = el("button", "qztcp", "نسخ"); cp.type = "button";
-      cp.setAttribute("aria-label", "نسخ السؤال");
-      cp.onclick = function(){ copyText(blockText(it, idx + 1), function(ok){ toast(ok ? "\u2713 اتنسخ" : "مش قادر أنسخ"); }); };
-      top.appendChild(cp);
       blk.appendChild(top);
+
       var meta = metaOf(it);
       if(meta){ var m = el("div", "qztmeta", meta); m.setAttribute("dir", "rtl"); blk.appendChild(m); }
+
+      var acts = el("div", "qztacts");
+      var cp = el("button", "qztcp", "نسخ"); cp.type = "button";
+      cp.setAttribute("aria-label", "نسخ السؤال");
+      cp.onclick = function(){ copyText(blockText(it, idx + 1), function(ok){ toast(ok ? "✓ اتنسخ" : "مش قادر أنسخ"); }); };
+      acts.appendChild(cp);
+      var del = el("button", "qztdel", "حذف"); del.type = "button";
+      del.setAttribute("aria-label", "حذف السؤال من المحفوظ");
+      del.onclick = function(){
+        var arr = read(), out = [];
+        for(var i = 0; i < arr.length; i++){ if(!same(arr[i], it)) out.push(arr[i]); }
+        write(out); sync(); toast("اتشال من المحفوظ"); showText();
+      };
+      acts.appendChild(del);
+      blk.appendChild(acts);
+
       if(f.o.length){
         var ol = el("div", "qztopts");
         for(var i = 0; i < f.o.length; i++){
           var ok = f.a.indexOf(i) >= 0;
-          var row = el("div", "qzto" + (ok ? " ok" : ""));
-          row.appendChild(el("span", "k", AB.charAt(i)));
+          var r = el("div", "qzto" + (ok ? " ok" : ""));
+          r.appendChild(el("span", "k", AB.charAt(i)));
           var tx = el("span", "tx", f.o[i]);
           tx.setAttribute("dir", "ltr");
-          row.appendChild(tx);
-          if(ok) row.appendChild(el("span", "okm", "\u2713"));
-          ol.appendChild(row);
+          r.appendChild(tx);
+          if(ok) r.appendChild(el("span", "okm", "✓"));
+          ol.appendChild(r);
         }
         blk.appendChild(ol);
       }
@@ -5036,67 +5292,16 @@ html[data-theme="black"] #qzfab button{background:rgba(26,30,38,.85);color:#9CC4
       refresh();
     };
 
+    var foot = el("div", "qztfoot");
+    foot.appendChild(cl);
+    var back = el("button", "qztback", "رجوع للامتحان"); back.type = "button";
+    back.onclick = close;
+    foot.appendChild(back);
+    card.appendChild(foot);
     refresh();
 
     ov.appendChild(card);
-    ov.onclick = function(e){ if(e.target === ov && ov.parentNode) ov.parentNode.removeChild(ov); };
-    document.body.appendChild(ov);
-  }
-
-  function renderList(){
-    var old = document.getElementById("qzrv");
-    if(old) old.parentNode.removeChild(old);
-    var a = read();
-    var ov = el("div"); ov.id = "qzrv";
-    var card = el("div", "qzrvcard");
-    card.appendChild(el("h2", null, "الأسئلة للمراجعة"));
-    card.appendChild(el("p", "qzvsub", a.length ? (a.length + " سؤال محفوظ · دوس «حذف» عشان تشيله من القائمة") : "مفيش أسئلة محفوظة لسه."));
-    var groups = [], byKey = {};
-    a.forEach(function(it, idx){
-      var g = it.f || "أسئلة تانية";
-      if(!byKey[g]){ byKey[g] = { name: g, items: [] }; groups.push(byKey[g]); }
-      byKey[g].items.push({ it: it, idx: idx });
-    });
-    groups.forEach(function(g){
-      var head = el("div", "qzgrp");
-      head.appendChild(el("span", "qzgrp-t", g.name));
-      head.appendChild(el("span", "qzgrp-n", g.items.length + " سؤال"));
-      card.appendChild(head);
-      g.items.forEach(function(o){
-        var it = o.it;
-        var box = el("div", "qzitem");
-        var top = el("div", "qzhead");
-        top.appendChild(el("div", "qzq", it.q));
-        var del = el("button", "qzdel", "حذف");
-        del.type = "button";
-        del.onclick = function(){ var arr = read(); arr.splice(o.idx, 1); write(arr); sync(); renderList(); renderHome(); };
-        top.appendChild(del);
-        box.appendChild(top);
-        var parts = [];
-        if(it.sec) parts.push(it.sec);
-        if(it.p) parts.push("صفحة " + it.p);
-        if(it.ref) parts.push("سؤال " + it.ref.replace(/^#/, ""));
-        if(parts.length) box.appendChild(el("div", "qzmeta", parts.join(" · ")));
-        card.appendChild(box);
-      });
-    });
-    var row = el("div", "qzfrow");
-    if(a.length){
-      var tx = el("button", "qztext", "كل الأسئلة كنص"); tx.type = "button";
-      tx.onclick = showText;
-      row.appendChild(tx);
-    }
-    var cl = el("button", "qzclose", "إغلاق"); cl.type = "button";
-    cl.onclick = function(){ ov.parentNode.removeChild(ov); };
-    row.appendChild(cl);
-    if(a.length){
-      var cr = el("button", "qzclear", "مسح الكل"); cr.type = "button";
-      cr.onclick = function(){ write([]); sync(); renderList(); renderHome(); };
-      row.appendChild(cr);
-    }
-    card.appendChild(row);
-    ov.appendChild(card);
-    ov.onclick = function(e){ if(e.target === ov) ov.parentNode.removeChild(ov); };
+    ov.onclick = function(e){ if(e.target === ov) close(); };
     document.body.appendChild(ov);
   }
 
@@ -5112,8 +5317,8 @@ html[data-theme="black"] #qzfab button{background:rgba(26,30,38,.85);color:#9CC4
     var card = el("div", "card qzrcard");
     card.appendChild(el("h2", null, "الأسئلة للمراجعة"));
     card.appendChild(el("p", "sub qzrcount", read().length + " سؤال محفوظ"));
-    var b = el("button", "big qzrbtn", "افتح قائمة المراجعة");
-    b.type = "button"; b.onclick = renderList;
+    var b = el("button", "big qzrbtn", "افتح الأسئلة المحفوظة");
+    b.type = "button"; b.onclick = showText;
     card.appendChild(b);
     app.insertBefore(card, app.firstChild);
   }
@@ -5140,8 +5345,8 @@ html[data-theme="black"] #qzfab button{background:rgba(26,30,38,.85);color:#9CC4
     }
     step(ICO.save, "<b>١) دوس «حفظ السؤال للمراجعة»</b> تحت السؤال. العلامة تتحول لـ ✓ خضرا، والسؤال يتسجل على نفس الجهاز.");
     step(ICO.arrow, "<b>٢) هتلاقي السهم على جنب الشاشة</b> وعليه رقم الأسئلة المحفوظة. تقدر تسحبه في أي مكان، ولما تسيبه يلزق في أقرب جنب.");
-    step(ICO.list, "<b>٣) دوس على السهم</b> تفتح «الأسئلة للمراجعة»، وتلاقي زر «كل الأسئلة كنص» يوريك كل المحفوظ كنص مقروء تقدر تنسخه.");
-    step(ICO.list, "<b>بعد ما تخلص الاختبار</b> المحفوظ بيفضل موجود: افتح الصفحة تاني، ودوس على السهم، أو من الشاشة الرئيسية «الأسئلة للمراجعة».");
+    step(ICO.list, "<b>٣) دوس على السهم</b> تفتح «الأسئلة المحفوظة»: كل سؤال باختياراته والإجابة الصح، وتقدر تنسخ سؤال أو أكتر، أو تحذف.");
+    step(ICO.list, "<b>بعد ما تخلص الاختبار</b> المحفوظ بيفضل موجود: افتح الصفحة تاني، ودوس على السهم، أو من الشاشة الرئيسية «افتح الأسئلة المحفوظة».");
     var btns = el("div", "qzonbtns");
     var ok = el("button", null, "فهمت، إغلاق"); ok.type = "button";
     ok.onclick = function(){
@@ -5162,7 +5367,8 @@ html[data-theme="black"] #qzfab button{background:rgba(26,30,38,.85);color:#9CC4
   }
   function placeFab(box, p){
     var w = window.innerWidth, h = window.innerHeight;
-    var x = Math.max(0, Math.min(w - 36, p.x));
+    var sz = box.classList.contains("drag") ? 44 : 34;
+    var x = Math.max(0, Math.min(w - sz, p.x));
     var y = Math.max(60, Math.min(h - 90, p.y));
     box.style.left = x + "px";
     box.style.top = y + "px";
@@ -5185,6 +5391,7 @@ html[data-theme="black"] #qzfab button{background:rgba(26,30,38,.85);color:#9CC4
     function down(e){
       var t = e.touches ? e.touches[0] : e;
       drag = { sx: t.clientX, sy: t.clientY, ox: parseFloat(box.style.left) || 0, oy: parseFloat(box.style.top) || 0, moved: false };
+      box.classList.remove("drag");
       box.classList.add("on");
       try { b.setPointerCapture && e.pointerId != null && b.setPointerCapture(e.pointerId); } catch(x){}
       if(e.cancelable) e.preventDefault();
@@ -5193,7 +5400,10 @@ html[data-theme="black"] #qzfab button{background:rgba(26,30,38,.85);color:#9CC4
       if(!drag) return;
       var t = e.touches ? e.touches[0] : e;
       var dx = t.clientX - drag.sx, dy = t.clientY - drag.sy;
-      if(Math.abs(dx) + Math.abs(dy) > 6) drag.moved = true;
+      if(Math.abs(dx) + Math.abs(dy) > 6){
+        drag.moved = true;
+        if(!box.classList.contains("drag")) box.classList.add("drag");
+      }
       placeFab(box, { x: drag.ox + dx, y: drag.oy + dy, side: box.classList.contains("sideR") ? "R" : "L" });
       if(e.cancelable) e.preventDefault();
     }
@@ -5202,6 +5412,7 @@ html[data-theme="black"] #qzfab button{background:rgba(26,30,38,.85);color:#9CC4
       var wasDrag = drag.moved;
       drag = null;
       box.classList.remove("on");
+      box.classList.remove("drag");
       var r = box.getBoundingClientRect();
       var w = window.innerWidth;
       var side = (r.left + r.width / 2) < w / 2 ? "L" : "R";
@@ -5211,7 +5422,7 @@ html[data-theme="black"] #qzfab button{background:rgba(26,30,38,.85);color:#9CC4
       placeFab(box, p2);
       var chev = box.querySelector("button");
       if(chev && chev.firstChild && chev.firstChild.nodeType === 3) chev.firstChild.nodeValue = side === "R" ? "\u203A" : "\u2039";
-      if(!wasDrag) renderList();
+      if(!wasDrag) showText();
       if(e && e.cancelable) e.preventDefault();
     }
     b.addEventListener("pointerdown", down);
@@ -5237,7 +5448,7 @@ html[data-theme="black"] #qzfab button{background:rgba(26,30,38,.85);color:#9CC4
     if(app) new MutationObserver(tick).observe(app, { childList: true, subtree: true });
     window.addEventListener("pageshow", tick);
     window.addEventListener("load", tick);
-    setTimeout(function(){ try { if(localStorage.getItem(ONKEY) !== "1") showOnboard(false); } catch(e){} }, 1200);
+    /* [تعديل] البوب التعريفي ميجيش لوحده عند فتح الموقع - بيظهر أول مرة بس مع أول ضغطة حفظ */
   }
   if(document.body) start(); else document.addEventListener("DOMContentLoaded", start);
 })();
