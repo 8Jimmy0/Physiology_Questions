@@ -2346,6 +2346,7 @@ function isTfQ(q){
 function mcqIndices(){ var a = []; ALL.forEach(function(q, i){ if(!isTfQ(q)) a.push(i); }); return a; }
 function tfIndices(){ var a = []; ALL.forEach(function(q, i){ if(isTfQ(q)) a.push(i); }); return a; }
 function modeName(){
+  if(state.mode === "saved") return "مراجعة المحفوظ";
   if(state.mode === "lesson") return "محاضرة واحدة";
   if(state.mode === "tf") return "صح وغلط فقط";
   if(state.mode === "mcq") return "اختيار من متعدد فقط";
@@ -2353,6 +2354,7 @@ function modeName(){
   return SRC_BY_ID[state.mode] ? SRC_BY_ID[state.mode].name : "كل الأسئلة";
 }
 function startAgain(){
+  if(state.mode === "saved"){ if(window.__savedReview) window.__savedReview(); return; }
   if(state.mode === "lesson") startLesson();
   else if(state.mode === "tf") startSession("tf", shuffled(tfIndices()), null);
   else if(state.mode === "mcq") startSession("mcq", shuffled(mcqIndices()), null);
@@ -2450,7 +2452,7 @@ function renderStart(){
     var rb = document.createElement("input");
     rb.type = "checkbox";
     rb.checked = !!pickRandom;
-    rb.onchange = function(){ pickRandom = !!rb.checked; };
+    rb.onchange = function(){ pickRandom = !!rb.checked; try { if(window.__QZAPI && window.__QZAPI.savePrefs) window.__QZAPI.savePrefs(); } catch(e){} };
     rw.appendChild(rb);
     rw.appendChild(h("span", null, "عشوائي في الأسئلة المختارة"));
     c2.appendChild(rw);
@@ -2487,6 +2489,7 @@ function renderPicker(){
     if(cntEl) cntEl.textContent = pickedUnits.length ? ("مختار: " + pickedUnits.length) : "مفيش محاضرة";
     if(doneBtn) doneBtn.disabled = !pickedUnits.length;
     if(randBox) randBox.disabled = !pickedUnits.length;
+    try { if(window.__QZAPI && window.__QZAPI.savePrefs) window.__QZAPI.savePrefs(); } catch(e){}
     if(startBtn){
       var multi = pickedUnits.length > 1;
       if(multi && startBtn.hidden){ startBtn.hidden = false; startBtn.classList.add("in"); }
@@ -2501,7 +2504,8 @@ function renderPicker(){
   }
 
   function openLecture(ui){
-    askReveal(function(){ pickedUnits = [ui]; pickedUnit = ui; startLesson(); });
+    window.__qzPickN = 1;
+    window.__QZAPI.askReveal(function(){ pickedUnits = [ui]; pickedUnit = ui; startLesson(); });
   }
 
     UNIT_GROUPS.forEach(function(g){
@@ -2540,7 +2544,8 @@ function renderPicker(){
   doneBtn.onclick = function(){
     if(!pickedUnits.length) return;
     pickedUnit = pickedUnits[0];
-    askReveal(startLesson);
+    window.__qzPickN = pickedUnits.length;
+    window.__QZAPI.askReveal(startLesson);
   };
   row.appendChild(doneBtn);
   bar.appendChild(row);
@@ -2548,7 +2553,7 @@ function renderPicker(){
   randBox = document.createElement("input");
   randBox.type = "checkbox";
   randBox.checked = !!pickRandom;
-  randBox.onchange = function(){ pickRandom = !!randBox.checked; };
+  randBox.onchange = function(){ pickRandom = !!randBox.checked; try { if(window.__QZAPI && window.__QZAPI.savePrefs) window.__QZAPI.savePrefs(); } catch(e){} };
   rl.appendChild(randBox);
   rl.appendChild(h("span", null, "عشوائي في الأسئلة المختارة"));
   var allBtn = h("button", "qzpall", "تحديد الكل");
@@ -2576,7 +2581,7 @@ function renderPicker(){
 }
 
 /* ===== الجلسة ===== */
-function roundCount(){ var n = state.seq.length, b = ROUND || 50; return Math.max(1, Math.ceil(n / b)); }
+function roundCount(){ if(state.mode === "saved") return 1; var n = state.seq.length, b = ROUND || 50; return Math.max(1, Math.ceil(n / b)); }
 function roundSpan(rc){ var n = state.seq.length, b = ROUND || 50; var st = (rc - 1) * b; return [st, Math.min(st + b, n)]; }
 function roundOf(pos){ var b = ROUND || 50; return Math.floor(pos / b); }
 function roundStart(rc){ return roundSpan(rc)[0]; }
@@ -3043,7 +3048,7 @@ function nextLabel(){
     if(state.pos + 1 === roundEndPos(roundOf(state.pos) + 1) && roundCount() > 1) return "نتيجة الجولة";
     return "التالي";
   }
-  return state.mode === "lesson" ? "نتيجة المحاضرة" : "النتيجة الكلية";
+  return state.mode === "lesson" ? "نتيجة المحاضرة" : (state.mode === "saved" ? "نتيجة المراجعة" : "النتيجة الكلية");
 }
 
 /* اختيار إجابة في وضع «في الآخر»: تسجيل بس - مفيش ألوان ولا شرح، وتقدر تغيّرها */
@@ -4138,8 +4143,25 @@ if(location.search.indexOf("selftest") >= 0){
 } else {
   try { history.replaceState({ i: 0, root: true, s: { t: "start" } }, ""); } catch(e){}
   pushScreen({ t: "start" });
+  try { __qzLoadPrefs(); } catch(e){}
   renderStart();
 }
+
+/* [اضافة] واجهة صغيرة عشان «مراجعة المحفوظ» تشتغل من بره */
+function __qzLoadPrefs(){ try { var p = JSON.parse(localStorage.getItem("mm_prefs_v1") || "null"); if(!p) return; if(typeof p.rand === "boolean") pickRandom = p.rand; if(p.units && p.units.length){ pickedUnits = p.units.filter(function(u){ return UNITS[u] !== undefined; }); pickedUnit = pickedUnits.length ? pickedUnits[0] : null; } } catch(e){} }
+window.__QZAPI = {
+  startSaved: function(idx){ if(!idx || !idx.length) return; startSession("saved", idx, null); },
+  askReveal: function(then){ askReveal(then); },
+  inSession: function(){ return !!state && !state.done; },
+  savePrefs: function(){ try { localStorage.setItem("mm_prefs_v1", JSON.stringify({ rand: !!pickRandom, units: pickedUnits.slice() })); } catch(e){} },
+  randState: function(){ return { multi: pickedUnits.length > 1, on: !!pickRandom }; },
+  setRand: function(v){ pickRandom = !!v; try { if(window.__QZAPI && window.__QZAPI.savePrefs) window.__QZAPI.savePrefs(); } catch(e){} },
+  indexOfText: function(t){
+    var n = String(t == null ? "" : t).replace(/\s+/g, " ").trim();
+    for(var i = 0; i < ALL.length; i++){ if(String(ALL[i].t).replace(/\s+/g, " ").trim() === n) return i; }
+    return -1;
+  }
+};
 
 })();
 </script>
@@ -4227,6 +4249,25 @@ html[data-theme="black"] #app .q .qt .tw,html[data-theme="black"] #app .opts .op
   var showAll = false;
   var openMap = Object.create(null);
   var closedMap = Object.create(null);
+  /* حالة الترجمة محفوظة عشان تفضل زي ما هي لما يقفل الملف ويفتحه */
+  function saveTr(){
+    try {
+      var o = [], c = [], k;
+      for(k in openMap){ if(openMap[k]) o.push(k); }
+      for(k in closedMap){ if(closedMap[k]) c.push(k); }
+      localStorage.setItem("mm_tr_v1", JSON.stringify({ all: !!showAll, open: o, closed: c }));
+    } catch(e){}
+  }
+  function loadTr(){
+    try {
+      var p = JSON.parse(localStorage.getItem("mm_tr_v1") || "null");
+      if(!p) return;
+      showAll = !!p.all;
+      (p.open || []).forEach(function(k){ openMap[k] = true; });
+      (p.closed || []).forEach(function(k){ closedMap[k] = true; });
+    } catch(e){}
+  }
+  loadTr();
 
   function norm(s){ return String(s == null ? "" : s).replace(/\s+/g, " ").trim(); }
   function isOn(key){ return showAll ? !closedMap[key] : !!openMap[key]; }
@@ -4295,9 +4336,9 @@ html[data-theme="black"] #app .q .qt .tw,html[data-theme="black"] #app .opts .op
       btn.onclick = function(){
         if(showAll){ closedMap[key] = !closedMap[key]; }
         else { openMap[key] = !openMap[key]; }
-        sync();
+        sync(); saveTr();
       };
-      cb.onchange = function(){ showAll = cb.checked; syncAll(); };
+      cb.onchange = function(){ showAll = cb.checked; syncAll(); saveTr(); };
       card._trSync = sync;
       card._trOpen = function(){ if(showAll){ closedMap[key] = false; } else { openMap[key] = true; } sync(); };
 
@@ -4818,7 +4859,9 @@ html[data-theme="black"] #app .q .qt .tw,html[data-theme="black"] #app .opts .op
     wrap.appendChild(el2("div", "qzn-t", "عدد الأسئلة"));
     var row = el2("div", "qzn-row"), btns = [];
     var def = 50;
-    if(avail && avail < 50) def = (avail >= 25) ? 25 : 0;
+    try { var sv = parseInt(localStorage.getItem("mm_qzlim_v1") || "", 10); if(sv === 25 || sv === 50 || sv === 0) def = sv; } catch(e){}
+    if(avail && def > avail && def !== 0) def = (avail >= 25) ? 25 : 0;
+    if(avail && avail < 50 && def === 50) def = (avail >= 25) ? 25 : 0;
     window.__QZlimit = def;
     opts.forEach(function(o){
       var tooBig = (avail > 0 && o[0] > avail);
@@ -4833,6 +4876,7 @@ html[data-theme="black"] #app .q .qt .tw,html[data-theme="black"] #app .opts .op
       b.onclick = function(){
         if(tooBig) return;
         window.__QZlimit = o[0];
+        try { localStorage.setItem("mm_qzlim_v1", String(o[0])); } catch(e){}
         for(var i = 0; i < btns.length; i++) btns[i].classList.toggle("on", btns[i] === b);
         var go = card.querySelector(".rowbtns .roundnext");
         if(go) go.click();
@@ -4940,6 +4984,13 @@ html[data-theme="black"] #qzfab.drag button,html[data-theme="black"] #qzfab.drag
 #qztext .qztgrp{font-size:13px;font-weight:800;color:var(--link);background:var(--bg2);border:1px solid var(--line);
   border-radius:10px;padding:6px 10px;margin:14px 0 8px}
 #qztext .qztblk{border:1px solid var(--line);border-radius:12px;padding:10px 11px;margin:0 0 10px;background:var(--card)}
+#qztext .qztrev{width:100%;box-sizing:border-box;margin:10px 0 4px;min-height:50px;border-radius:14px;border:1px solid #1F5FBF;
+  background:#1F5FBF;color:#fff;font:inherit;font-size:17px;font-weight:900;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;gap:8px;box-shadow:0 8px 18px -10px rgba(31,95,191,.8)}
+#qztext .qztrev:active{transform:scale(.99)}
+#qztext .qztrev[disabled]{background:rgba(31,95,191,.1);border-color:rgba(31,95,191,.3);color:var(--muted);cursor:default;box-shadow:none}
+html[data-theme="black"] #qztext .qztrev{background:#3B82F6;border-color:#3B82F6}
+html[data-theme="black"] #qztext .qztrev[disabled]{background:rgba(127,176,245,.12);border-color:rgba(127,176,245,.4);color:#9CC4F7}
 #qztext .qzttop{display:flex;align-items:flex-start;gap:9px}
 #qztext .qztq{flex:1 1 auto;direction:ltr;text-align:left;font-size:14px;font-weight:700;line-height:1.65;color:var(--ink);overflow-wrap:anywhere}
 #qztext .qztcp{flex:0 0 auto;font:inherit;font-size:12px;font-weight:800;color:var(--link);background:transparent;
@@ -4984,8 +5035,21 @@ html[data-theme="black"] #qzfab.drag button,html[data-theme="black"] #qzfab.drag
   border:1px solid #1F5FBF;border-radius:999px;padding:6px 14px;cursor:pointer;line-height:1.6}
 #qztext .qztbox{width:100%;box-sizing:border-box;min-height:220px;max-height:42vh;resize:vertical;
   background:var(--bg2);color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:12px;
+  box-shadow:var(--sh-tile);
   font:inherit;font-size:14px;line-height:1.85;white-space:pre-wrap;overflow:auto;direction:ltr;text-align:left;
   -webkit-user-select:text;user-select:text}
+/* السلايدر يبان + تلاشي تحت عشان تعرف إن في كلام تحت */
+#qztext .qztboxwrap{position:relative}
+#qztext .qztbox{scrollbar-width:thin;scrollbar-color:rgba(31,95,191,.55) transparent}
+#qztext .qztbox::-webkit-scrollbar{width:10px;height:10px}
+#qztext .qztbox::-webkit-scrollbar-track{background:transparent}
+#qztext .qztbox::-webkit-scrollbar-thumb{background:rgba(31,95,191,.5);border-radius:999px;border:2px solid transparent;background-clip:content-box}
+#qztext .qztbox::-webkit-scrollbar-thumb:hover{background:rgba(31,95,191,.75);background-clip:content-box}
+html[data-theme="black"] #qztext .qztbox::-webkit-scrollbar-thumb{background:rgba(127,176,245,.55);background-clip:content-box}
+#qztext .qztboxwrap::after{content:"";position:absolute;left:1px;right:11px;bottom:1px;height:38px;pointer-events:none;
+  border-radius:0 0 12px 12px;opacity:1;transition:opacity .18s ease;
+  background:linear-gradient(to bottom, rgba(255,255,255,0) 0%, var(--bg2) 78%)}
+#qztext .qztboxwrap.at-end::after{opacity:0}
 
 /* ===== اختيار المحاضرة: تحديد أكتر من واحدة + عشوائي ===== */
 #app .pick{position:relative}
@@ -5065,11 +5129,27 @@ html[data-theme="black"] #qzfab.drag button,html[data-theme="black"] #qzfab.drag
 
   function migrate(){
     try {
-      if(read().length) return;
-      var old = JSON.parse(localStorage.getItem(OLD) || "[]");
-      if(Array.isArray(old) && old.length){
-        write(old.map(function(x){ return { f: x.src || "", ref: "", sec: "", p: "", q: x.q || "", ts: x.ts || Date.now() }; }));
+      if(!read().length){
+        var old = JSON.parse(localStorage.getItem(OLD) || "[]");
+        if(Array.isArray(old) && old.length){
+          write(old.map(function(x){ return { f: x.src || "", ref: "", sec: "", p: "", q: x.q || "", ts: x.ts || Date.now() }; }));
+        }
       }
+    } catch(e){}
+    /* ترحيل: مفتاح ثابت لكل سؤال (نص السؤال كامل)، وشيل التكرار الحقيقي بس */
+    try {
+      var a = read(), out = [], seen = Object.create(null), before = a.length, fixed = 0, dups = 0;
+      for(var i = 0; i < a.length; i++){
+        var it = a[i];
+        if(!it) continue;
+        var k = it.k || kOf(it);
+        if(k && !it.k){ it.k = k; fixed++; }
+        if(k && seen[k]){ dups++; continue; }
+        if(k) seen[k] = 1;
+        out.push(it);
+      }
+      if(fixed || dups) write(out);
+      window.__mmMig = { before: before, after: out.length, fixed: fixed, dups: dups };
     } catch(e){}
   }
   function toast(msg){
@@ -5108,7 +5188,8 @@ html[data-theme="black"] #qzfab.drag button,html[data-theme="black"] #qzfab.drag
       }
     }
     var fn = card.querySelector(".qsrc .fname, .srcbox .fname");
-    return { f: fn ? T(fn) : "", ref: ref, sec: sec, p: pg, q: T(qt), ts: Date.now() };
+    var qt0 = T(qt);
+    return { f: fn ? T(fn) : "", ref: ref, sec: sec, p: pg, q: qt0, k: kOf({ q: qt0 }), ts: Date.now() };
   }
   function itemOfNode(node){
     if(!node) return null;
@@ -5128,12 +5209,19 @@ html[data-theme="black"] #qzfab.drag button,html[data-theme="black"] #qzfab.drag
     }
     var fn2 = node.querySelector(".srcbox .fname, .qsrc .fname");
     var qt = T(qEl).replace(/^\d+\)\s*/, "");
-    return { f: fn2 ? T(fn2) : "", ref: ref, sec: sec, p: pg, q: qt, ts: Date.now() };
+    return { f: fn2 ? T(fn2) : "", ref: ref, sec: sec, p: pg, q: qt, k: kOf({ q: qt }), ts: Date.now() };
+  }
+  /* مفتاح ثابت وفريد لكل سؤال: نص السؤال الإنجليزي كامل (375 نص مختلف، مفيش رقم ولا index ولا نص مبتور) */
+  function kOf(it){
+    if(!it) return "";
+    var q = nz(it.q);
+    return q ? ("q:" + q) : "";
   }
   function same(a, b){
     if(!a || !b) return false;
-    if(a.ref && b.ref) return a.ref === b.ref && (a.f || "") === (b.f || "");
-    return a.q === b.q;
+    var ka = a.k || kOf(a), kb = b.k || kOf(b);
+    if(ka && kb) return ka === kb;
+    return !!a.q && a.q === b.q;
   }
   function isSaved(it){ var a = read(); for(var i = 0; i < a.length; i++){ if(same(a[i], it)) return true; } return false; }
   function toggle(it){
@@ -5304,6 +5392,28 @@ html[data-theme="black"] #qzfab.drag button,html[data-theme="black"] #qzfab.drag
     return out.join(NL + NL);
   }
 
+  var qzCloseFn = null;
+  /* فهارس الأسئلة المحفوظة جوه ALL بمطابقة النص الكامل */
+  function savedIndices(){
+    var out = [], seen = Object.create(null), api = window.__QZAPI;
+    if(!api || !api.indexOfText) return out;
+    var a = read();
+    for(var j = 0; j < a.length; j++){
+      var idx = api.indexOfText(a[j] && a[j].q);
+      if(idx < 0 || seen[idx]) continue;
+      seen[idx] = 1;
+      out.push(idx);
+    }
+    return out;
+  }
+  function startSavedReview(){
+    var idx = savedIndices();
+    if(!idx.length){ toast("مفيش أسئلة محفوظة"); return; }
+    if(qzCloseFn) qzCloseFn(); else { var ovx = document.getElementById("qztext"); if(ovx && ovx.parentNode) ovx.parentNode.removeChild(ovx); }
+    if(window.__QZAPI && window.__QZAPI.startSaved) window.__QZAPI.startSaved(idx);
+  }
+  window.__savedReview = startSavedReview;
+
   function showText(){
     var old = document.getElementById("qztext");
     if(old && old.parentNode) old.parentNode.removeChild(old);
@@ -5317,10 +5427,16 @@ html[data-theme="black"] #qzfab.drag button,html[data-theme="black"] #qzfab.drag
     hd.appendChild(num);
     card.appendChild(hd);
 
-    function close(){ if(ov.parentNode) ov.parentNode.removeChild(ov); }
+    function close(){ if(ov.parentNode) ov.parentNode.removeChild(ov); qzCloseFn = null; }
+    qzCloseFn = close;
 
     if(!items.length){
       card.appendChild(el("p", "qztempty", "مفيش أسئلة محفوظة لسه. دوس «حفظ السؤال للمراجعة» تحت أي سؤال وهو هيبان هنا."));
+      var rev0 = el("button", "qztrev", "مفيش أسئلة محفوظة");
+      rev0.type = "button";
+      rev0.disabled = true;
+      rev0.setAttribute("aria-label", "مراجعة الأسئلة المحفوظة");
+      card.appendChild(rev0);
       var re0 = el("div", "qztactions");
       var cl0 = el("button", null, "إغلاق"); cl0.type = "button"; cl0.onclick = close;
       re0.appendChild(cl0);
@@ -5349,7 +5465,9 @@ html[data-theme="black"] #qzfab.drag button,html[data-theme="black"] #qzfab.drag
       var txt = textOf(pick.map(function(i){ return items[i]; }));
       copyText(txt, function(ok){ toast(ok ? ("✓ اتنسخ " + pick.length + " سؤال") : "مش قادر أنسخ"); });
     };
-    var cl = el("button", null, "إغلاق"); cl.type = "button"; cl.onclick = close;
+    var inQ = false;
+    try { inQ = !!(window.__QZAPI && window.__QZAPI.inSession && window.__QZAPI.inSession()); } catch(e){}
+    var cl = el("button", inQ ? "qztback" : null, inQ ? "رجوع للامتحان" : "إغلاق"); cl.type = "button"; cl.onclick = close;
     var clr = el("button", "qztclear", "مسح الكل"); clr.type = "button";
     clr.onclick = function(){
       var okc = true;
@@ -5374,6 +5492,14 @@ html[data-theme="black"] #qzfab.drag button,html[data-theme="black"] #qzfab.drag
     sticky.appendChild(head);
     card.appendChild(sticky);
 
+    /* [اضافة] «مراجعة»: جلسة على الأسئلة المحفوظة بس، بنفس شاشة الحل والنتيجة */
+    var revBtn = el("button", "qztrev", items.length ? "مراجعة" : "مفيش أسئلة محفوظة");
+    revBtn.type = "button";
+    revBtn.disabled = !items.length;
+    revBtn.setAttribute("aria-label", "مراجعة الأسئلة المحفوظة");
+    revBtn.onclick = function(){ if(!items.length) return; startSavedReview(); };
+    sticky.appendChild(revBtn);
+
     /* [اضافة] تكست بوكس كبير فيه كل المحفوظ بنفس شكل النسخ */
     var boxWrap = el("div", "qztboxwrap");
     var boxHd = el("div", "qztboxhd");
@@ -5388,6 +5514,17 @@ html[data-theme="black"] #qzfab.drag button,html[data-theme="black"] #qzfab.drag
     ta.setAttribute("spellcheck", "false");
     ta.value = textOf(items);
     ta.oninput = function(){ ta._edited = true; };
+    function updFade(){
+      try {
+        var atEnd = (ta.scrollTop + ta.clientHeight) >= (ta.scrollHeight - 6);
+        if(atEnd) boxWrap.classList.add("at-end"); else boxWrap.classList.remove("at-end");
+      } catch(e){}
+    }
+    ta.addEventListener("scroll", updFade);
+    ta.addEventListener("input", updFade);
+    window.addEventListener("resize", updFade);
+    setTimeout(updFade, 80);
+    setTimeout(updFade, 400);
     boxWrap.appendChild(ta);
     card.appendChild(boxWrap);
 
@@ -5463,9 +5600,6 @@ html[data-theme="black"] #qzfab.drag button,html[data-theme="black"] #qzfab.drag
 
     var foot = el("div", "qztfoot");
     foot.appendChild(cl);
-    var back = el("button", "qztback", "رجوع للامتحان"); back.type = "button";
-    back.onclick = close;
-    foot.appendChild(back);
     card.appendChild(foot);
     refresh();
 
@@ -5630,5 +5764,68 @@ html[data-theme="black"] #qzfab.drag button,html[data-theme="black"] #qzfab.drag
 })();
 </script>
 
+<script>
+/* شيل شيب الصفحة (p.N) من سطر أدوات شاشة السؤال بس - باقي الشيبس والسطر اللي تحت السؤال زي ما هما */
+(function(){
+  function hide(){
+    var cards = document.querySelectorAll("#app .q");
+    for(var i = 0; i < cards.length; i++){
+      var ch = cards[i].previousElementSibling;
+      while(ch && !(ch.classList && ch.classList.contains("chips"))) ch = ch.previousElementSibling;
+      if(!ch) continue;
+      var cs = ch.querySelectorAll(".chip");
+      for(var j = 0; j < cs.length; j++){
+        var v = (cs[j].textContent || "").replace(/\s+/g, " ").trim();
+        if(/^p\.\d+$/.test(v) && cs[j].style.display !== "none") cs[j].style.display = "none";
+      }
+    }
+  }
+  var app = document.getElementById("app");
+  if(app && window.MutationObserver) new MutationObserver(hide).observe(app, { childList: true, subtree: true });
+  document.addEventListener("click", function(){ setTimeout(hide, 0); }, true);
+  hide();
+})();
+</script>
+<style>
+.revovl .ovlcard .rvrand{display:flex;align-items:center;gap:10px;margin:14px 0 2px;font-size:14px;font-weight:800;color:var(--ink);cursor:pointer;user-select:none}
+.revovl .ovlcard .rvrand input{width:19px;height:19px;margin:0;accent-color:#1F5FBF;cursor:pointer}
+.revovl .ovlcard .rvrand.off{opacity:.55}
+</style>
+<script>
+/* خيار «عشوائي في الأسئلة» جوه بوب أب المحاضرة - نفس حالة «عشوائي» اللي في الشاشة الرئيسية */
+(function(){
+  var api0 = window.__QZAPI;
+  if(!api0 || typeof api0.askReveal !== "function") return;
+  var orig = api0.askReveal;
+  api0.askReveal = function(then){
+    orig(then);
+    try{
+      var ov = document.querySelector(".revovl");
+      if(!ov) return;
+      var card = ov.querySelector(".ovlcard") || ov;
+      if(!card || card.querySelector(".rvrand")) return;
+      var api = window.__QZAPI;
+      var st = (api && api.randState) ? api.randState() : { multi: false, on: false };
+      var n = (typeof window.__qzPickN === "number" && window.__qzPickN) ? window.__qzPickN : (st.multi ? 2 : 1);
+      window.__qzPickN = null;
+      var row = document.createElement("label");
+      row.className = "rvrand" + (n > 1 ? "" : " off");
+      var cb = document.createElement("input");
+      cb.type = "checkbox";
+      cb.checked = (n > 1) ? !!st.on : false;
+      cb.disabled = (n <= 1);
+      cb.onchange = function(){ if(api && api.setRand) api.setRand(cb.checked); };
+      row.appendChild(cb);
+      var tx = document.createElement("span");
+      tx.className = "rvrandt";
+      tx.textContent = (n > 1) ? "عشوائي في الأسئلة" : "عشوائي (لما تختار أكتر من محاضرة)";
+      row.appendChild(tx);
+      var btns = card.querySelector(".rowbtns");
+      if(btns && btns.parentNode === card) card.insertBefore(row, btns);
+      else card.appendChild(row);
+    }catch(e){}
+  };
+})();
+</script>
 </body>
 </html>
